@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Taller Biker - Gestión Profesional</title>
     
     <!-- Vinculación PWA Standalone -->
@@ -22,140 +22,1341 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
     
     <style>
+        /* =========================================================================
+           PALETA OFICIAL TALLER BIKER (LOGO NEGRO + NARANJA ÁMBAR + VIOLETA)
+           ========================================================================= */
         :root {
             --bg-dark: #070707;
-            --bg-card: #121216;
-            --brand-yellow: #d4a300;
-            --brand-yellow-hover: #b08500;
-            --brand-blue: #0077ff;
-            --brand-blue-hover: #005bb5;
-            --text-light: #f0f0f0;
-            --text-muted: #aaaaaa;
-            --border-color: #26262c;
+            --bg-card: #111116;
+            --bg-input: #181820;
+            --brand-orange: #FF9800;
+            --brand-orange-deep: #FF6A00;
+            --brand-orange-grad: linear-gradient(135deg, #FFB300 0%, #FF6A00 100%);
+            --brand-purple: #8B2CF5;
+            --brand-purple-bright: #B37DFF;
+            --brand-purple-bg: rgba(139, 44, 245, 0.14);
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #24242e;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
-            height: 100%; width: 100%; margin: 0; padding: 0;
-            background-color: var(--bg-dark); color: var(--text-light);
+            min-height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
             overflow-x: hidden;
+            color-scheme: dark;
         }
 
         .app-container {
-            min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 120px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 105px;
         }
 
+        /* Navbar compacta */
         .navbar {
-            background-color: var(--bg-card); border-bottom: 1px solid var(--border-color); padding: 10px 16px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 12px;
         }
 
         .navbar-brand {
-            color: var(--brand-yellow) !important; font-weight: 800; font-size: 1.2rem;
+            color: var(--brand-orange) !important;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
         }
 
         .user-profile-badge {
-            background: transparent !important; border: none !important; box-shadow: none !important;
-            padding: 0 !important; display: flex; align-items: center; gap: 8px; cursor: pointer;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
         }
 
         .user-avatar-nav {
-            width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--brand-yellow); object-fit: cover;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--brand-orange);
+            object-fit: cover;
         }
 
         .user-name-text {
-            color: var(--text-light); font-weight: 700; font-size: 0.95rem;
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 0.85rem;
         }
 
+        /* Tarjetas */
         .card {
-            background-color: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: 14px; color: var(--text-light); margin-bottom: 16px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
         }
 
         .card-header {
-            border-bottom: 1px solid var(--border-color); background-color: rgba(255, 255, 255, 0.02);
-            font-weight: 600; padding: 12px 16px; color: var(--brand-yellow);
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(255, 152, 0, 0.03);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 10px 14px;
+            color: var(--brand-orange);
         }
 
+        .card-body {
+            padding: 12px 14px;
+        }
+
+        /* Botones Naranja Ámbar y Violeta Eléctrico */
         .btn-brand {
-            background-color: var(--brand-yellow); color: #000; font-weight: 800; border: none; border-radius: 10px; padding: 12px 16px;
+            background: var(--brand-orange-grad);
+            color: #070707 !important;
+            font-weight: 800;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            box-shadow: 0 3px 10px rgba(255, 106, 0, 0.25);
         }
 
-        .btn-brand:hover, .btn-brand:active { background-color: var(--brand-yellow-hover); color: #000; }
-
-        .btn-brand-blue {
-            background-color: var(--brand-blue); color: #fff; font-weight: 700; border: none; border-radius: 10px; padding: 10px 16px;
+        .btn-brand:hover, .btn-brand:active {
+            filter: brightness(1.06);
+            color: #070707 !important;
         }
-        .btn-brand-blue:hover { background-color: var(--brand-blue-hover); color: #fff; }
+
+        .btn-brand-lg {
+            padding: 12px 16px;
+            font-size: 0.96rem;
+        }
+
+        .btn-brand-purple {
+            background-color: var(--brand-purple);
+            color: #ffffff !important;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+
+        .btn-brand-purple:hover {
+            background-color: #7318db;
+            color: #ffffff !important;
+        }
 
         .btn-outline-brand {
-            border: 1px solid var(--brand-yellow); color: var(--brand-yellow); background: transparent; border-radius: 10px; font-weight: 600;
+            border: 1px solid var(--brand-orange);
+            color: var(--brand-orange);
+            background: transparent;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 5px 10px;
         }
-        .btn-outline-brand:hover { background-color: rgba(212, 163, 0, 0.1); color: var(--brand-yellow); }
+
+        .btn-outline-brand:hover {
+            background-color: rgba(255, 152, 0, 0.12);
+            color: var(--brand-orange);
+        }
+
+        .btn-outline-purple {
+            border: 1px solid var(--brand-purple);
+            color: var(--brand-purple-bright);
+            background: rgba(139, 44, 245, 0.06);
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 7px 12px;
+        }
+
+        .btn-outline-purple:hover {
+            background: rgba(139, 44, 245, 0.16);
+            color: #ffffff;
+        }
+
+        /* Inputs compactos */
+        .form-label {
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
 
         .form-control, .form-select {
-            background-color: #1a1a20; border: 1px solid #33333d; color: #ffffff !important; border-radius: 10px; padding: 10px;
+            background-color: var(--bg-input);
+            border: 1px solid #2e2e3a;
+            color: #ffffff !important;
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
         }
 
-        .form-control::placeholder { color: #777780 !important; opacity: 1; }
+        .form-control-sm {
+            padding: 6px 8px;
+            font-size: 0.8rem;
+        }
+
+        .form-control::placeholder {
+            color: #6b7280 !important;
+            opacity: 1;
+        }
 
         .form-control:focus, .form-select:focus {
-            background-color: #22222b; color: #fff; border-color: var(--brand-yellow); box-shadow: 0 0 0 0.2rem rgba(212, 163, 0, 0.2);
+            background-color: #20202a;
+            color: #ffffff;
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 0.18rem rgba(255, 152, 0, 0.22);
         }
 
         .select-tipo-doc {
-            font-size: 0.85rem !important;
-            padding: 8px 12px !important;
-            background-color: #15151a !important;
-            color: #d4a300 !important;
-            border-color: #33333d !important;
-            text-transform: none !important;
+            font-size: 0.82rem !important;
+            padding: 7px 10px !important;
+            background-color: #15151c !important;
+            color: var(--brand-orange) !important;
+            border-color: #2e2e3a !important;
+            font-weight: 700;
         }
 
         .text-muted { color: var(--text-muted) !important; }
+        .text-orange { color: var(--brand-orange) !important; }
+        .text-purple { color: var(--brand-purple-bright) !important; }
 
+        /* Píldoras de descuentos (Violeta Eléctrico) */
+        .promo-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--brand-purple-bright);
+            border: 1px solid var(--brand-purple);
+            background: var(--brand-purple-bg);
+            cursor: pointer;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin: 2px 4px 4px 0;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+
+        .promo-pill:active {
+            transform: scale(0.97);
+            background: rgba(139, 44, 245, 0.28);
+        }
+
+        /* Pestañas de navegación */
+        .nav-tabs {
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            width: 100%;
+        }
+
+        .nav-tabs .nav-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-tabs .nav-link {
+            color: #888894;
+            border: none;
+            padding: 9px 2px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+            width: 100%;
+            background: transparent;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--brand-orange);
+            background-color: rgba(255, 152, 0, 0.05);
+            border-bottom: 2.5px solid var(--brand-orange);
+        }
+
+        .nav-link-psi {
+            color: var(--brand-purple-bright) !important;
+        }
+
+        .nav-link-psi:hover, .nav-link-psi:active {
+            color: #ffffff !important;
+            background-color: rgba(139, 44, 245, 0.1);
+        }
+
+        /* Catálogo rápido */
         .catalog-item-check {
-            display: flex; align-items: center; justify-content: space-between;
-            background: #181820; border: 1px solid #2d2d38; border-radius: 10px;
-            padding: 10px 14px; margin-bottom: 8px; font-size: 0.9rem; cursor: pointer;
-        }
-        .catalog-item-check:hover { background: #22222d; border-color: var(--brand-yellow); }
-        .catalog-item-check input[type="checkbox"] { accent-color: var(--brand-yellow); transform: scale(1.2); cursor: pointer; }
-
-        .modal-content { background-color: var(--bg-card); color: var(--text-light); border: 1px solid var(--border-color); border-radius: 16px; }
-        
-        .nav-tabs { 
-            border-bottom: 1px solid var(--border-color); display: flex; width: 100%;
-        }
-
-        .nav-tabs .nav-item { flex: 1; text-align: center; }
-
-        .nav-tabs .nav-link { 
-            color: #888888; border: none; padding: 10px 4px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #17171f;
+            border: 1px solid #2b2b36;
+            border-radius: 9px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
         }
 
-        .nav-tabs .nav-link.active { 
-            color: var(--brand-yellow); background-color: rgba(212, 163, 0, 0.04); border-bottom: 3px solid var(--brand-yellow); 
+        .catalog-item-check:hover {
+            background: #1f1f2a;
+            border-color: var(--brand-orange);
         }
 
-        .total-highlight { font-size: 1.15rem; font-weight: 800; color: var(--brand-yellow); white-space: nowrap; display: block; }
-        .resta-highlight { font-size: 1.15rem; font-weight: 800; color: var(--brand-blue); white-space: nowrap; display: block; }
-        .monto-subtotal { font-size: 0.95rem; font-weight: 700; white-space: nowrap; display: block; color: #fff; }
-        
+        .catalog-item-check input[type="checkbox"] {
+            accent-color: var(--brand-orange);
+            transform: scale(1.15);
+            cursor: pointer;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        /* Totales */
+        .total-highlight {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--brand-orange);
+            white-space: nowrap;
+            display: block;
+        }
+
+        .resta-highlight {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--brand-purple-bright);
+            white-space: nowrap;
+            display: block;
+        }
+
+        .monto-subtotal {
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            display: block;
+            color: #ffffff;
+        }
+
+        /* Vista previa WhatsApp */
         .receipt-preview-box {
-            background-color: #040406; border: 1px dashed var(--brand-yellow); border-radius: 12px;
-            padding: 14px; font-family: monospace; white-space: pre-wrap; font-size: 0.85rem; color: var(--brand-yellow);
-            max-height: 280px; overflow-y: auto;
+            background-color: #050507;
+            border: 1px dashed var(--brand-orange);
+            border-radius: 10px;
+            padding: 11px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            white-space: pre-wrap;
+            font-size: 0.78rem;
+            line-height: 1.38;
+            color: #FFB347;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        /* =========================================================================
+           ESTILOS DE LA CALCULADORA DE PRESIÓN (PSI) — ARMONIZADOS CON EL TALLER
+           ========================================================================= */
+        #psiView {
+            display: none;
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            padding-bottom: 105px;
+        }
+
+        .psi-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .psi-brand-title {
+            color: var(--brand-orange);
+            font-weight: 800;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-back-taller {
+            background: var(--brand-orange-grad);
+            color: #070707;
+            border: none;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 6px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .psi-wrap {
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 10px 10px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .psi-card {
+            width: 100%;
+            min-width: 0;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .psi-card-results {
+            border: 1.5px solid var(--brand-orange);
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.12);
+        }
+
+        .psi-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .psi-app-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .psi-app-sub {
+            margin: 2px 0 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .badge-psi {
+            flex-shrink: 0;
+            background-color: var(--brand-purple-bg);
+            color: var(--brand-purple-bright);
+            border: 1px solid var(--brand-purple);
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .btn-guide {
+            width: 100%;
+            min-height: 38px;
+            margin-top: 8px;
+            background-color: #17171f;
+            color: var(--brand-purple-bright);
+            border: 1px solid #2e2e3a;
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .guide-drawer {
+            display: none;
+            margin-top: 8px;
+            background-color: #0b0b0f;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.76rem;
+            color: #d1d5db;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .guide-drawer.open {
+            display: flex;
+        }
+
+        .guide-item strong {
+            color: var(--brand-orange);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .step-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--brand-orange-grad);
+            color: #070707;
+            font-weight: 900;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .step-desc {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .chip-stat {
+            flex-shrink: 0;
+            background-color: #181820;
+            border: 1px solid #2e2e3a;
+            color: var(--brand-orange);
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.73rem;
+            font-weight: 800;
+        }
+
+        .wheels-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .wheel-card {
+            min-width: 0;
+            background-color: #0b0b0f;
+            border-radius: 12px;
+            padding: 10px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wheel-front {
+            border: 1.5px solid var(--brand-purple);
+        }
+
+        .wheel-rear {
+            border: 1.5px solid var(--brand-orange);
+        }
+
+        .wheel-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .psi-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 3px;
+            margin: 4px 0 2px;
+        }
+
+        .psi-val {
+            font-size: 2.15rem;
+            font-weight: 900;
+            line-height: 1;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .psi-unit {
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .wheel-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .fine-row {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .btn-fine {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 32px;
+            background-color: #181820;
+            color: #f3f4f6;
+            border: 1px solid #2e2e3a;
+            border-radius: 7px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .btn-fine:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .fine-note {
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: var(--brand-orange);
+            min-height: 13px;
+            margin-top: 3px;
+        }
+
+        .range-wrap {
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .range-track {
+            width: 100%;
+            height: 5px;
+            background-color: #1e1e28;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .range-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.2s ease;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            font-weight: 700;
+        }
+
+        .alert-box {
+            display: none;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            margin-bottom: 10px;
+            line-height: 1.35;
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        .alert-amber {
+            background-color: rgba(255, 152, 0, 0.14);
+            border: 1px solid rgba(255, 152, 0, 0.5);
+            color: #ffd180;
+        }
+
+        .alert-red {
+            background-color: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            color: #fecaca;
+        }
+
+        .wa-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-wa {
+            width: 100%;
+            min-height: 40px;
+            background: var(--brand-orange-grad);
+            color: #070707;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px;
+        }
+
+        .btn-wa-copy {
+            background: var(--brand-purple-bg);
+            color: var(--brand-purple-bright);
+            border: 1px solid var(--brand-purple);
+        }
+
+        .sim-box {
+            background-color: #0b0b0f;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px;
+            margin-top: 8px;
+        }
+
+        .sim-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        .sim-tab {
+            min-width: 0;
+            min-height: 34px;
+            background-color: #181820;
+            color: #cbd5e1;
+            border: 1px solid #2e2e3a;
+            border-radius: 8px;
+            padding: 4px 3px;
+            font-size: 0.67rem;
+            font-weight: 700;
+            line-height: 1.15;
+            cursor: pointer;
+        }
+
+        .sim-tab.active {
+            background-color: rgba(255, 152, 0, 0.16);
+            border-color: var(--brand-orange);
+            color: #ffffff;
+        }
+
+        .sim-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            background-color: #070709;
+        }
+
+        .sim-caption {
+            margin: 6px 0 0;
+            font-size: 0.72rem;
+            color: #d1d5db;
+            text-align: center;
+        }
+
+        .field-block {
+            margin-bottom: 12px;
+        }
+
+        .field-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .field-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #e5e7eb;
+        }
+
+        .weight-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .btn-step {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 38px;
+            background-color: #181820;
+            color: #f3f4f6;
+            border: 1px solid #2e2e3a;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 0 3px;
+        }
+
+        .num-box {
+            position: relative;
+            width: 78px;
+            flex-shrink: 0;
+        }
+
+        .num-input {
+            width: 100%;
+            min-height: 38px;
+            background-color: #070709;
+            color: #ffffff;
+            border: 1px solid var(--brand-orange);
+            border-radius: 9px;
+            padding: 4px 26px 4px 6px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .num-suffix {
+            position: absolute;
+            right: 7px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #22222c;
+            border-radius: 999px;
+            outline: none;
+            accent-color: var(--brand-orange);
+            cursor: pointer;
+        }
+
+        .cargo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .btn-cargo {
+            min-width: 0;
+            min-height: 38px;
+            background-color: #0b0b0f;
+            color: #cbd5e1;
+            border: 1px solid #24242e;
+            border-radius: 9px;
+            padding: 4px 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            line-height: 1.15;
+            cursor: pointer;
+        }
+
+        .btn-cargo.active {
+            background-color: var(--brand-purple-bg);
+            border-color: var(--brand-purple);
+            color: #ffffff;
+        }
+
+        .tread-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+
+        .tread-card {
+            min-width: 0;
+            background-color: #0b0b0f;
+            border: 1.5px solid #24242e;
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+            color: #f3f4f6;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tread-card.active {
+            background-color: rgba(255, 152, 0, 0.12);
+            border-color: var(--brand-orange);
+        }
+
+        .tread-title {
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .tread-sub {
+            font-size: 0.67rem;
+            color: var(--text-muted);
+        }
+
+        .select-tire {
+            width: 100%;
+            min-height: 40px;
+            background-color: #0b0b0f;
+            color: #f3f4f6;
+            border: 1px solid #2e2e3a;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .comp-card {
+            background-color: #0b0b0f;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+
+        .comp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--brand-orange);
+        }
+
+        .comp-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            background-color: #070709;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .behavior-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.73rem;
+            color: #d1d5db;
+        }
+
+        .behavior-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 8px;
+        }
+
+        .limits-box {
+            width: 100%;
+            background-color: #0b0b0f;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .limits-intro {
+            font-size: 0.74rem;
+            color: #d1d5db;
+            margin-bottom: 8px;
+        }
+
+        .limits-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .limit-row {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .limit-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .limit-name {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .limit-hint {
+            font-size: 0.67rem;
+            color: var(--text-muted);
+        }
+
+        .limit-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .btn-lim {
+            width: 34px;
+            height: 34px;
+            background-color: #181820;
+            color: #f3f4f6;
+            border: 1px solid #2e2e3a;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lim-num-box {
+            position: relative;
+            width: 66px;
+        }
+
+        .lim-input {
+            width: 100%;
+            height: 34px;
+            background-color: #070709;
+            color: #ffffff;
+            border: 1px solid #2e2e3a;
+            border-radius: 8px;
+            padding: 3px 22px 3px 5px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .lim-suffix {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .sep-toggle {
+            width: 100%;
+            min-height: 40px;
+            margin-top: 8px;
+            padding: 8px 10px;
+            background-color: var(--bg-card);
+            border: 1px solid #2e2e3a;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sep-toggle.active {
+            border-color: var(--brand-purple);
+            background-color: var(--brand-purple-bg);
+        }
+
+        .sep-toggle-lbl {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #f3f4f6;
+        }
+
+        .switch-pill {
+            width: 38px;
+            height: 20px;
+            background-color: #1e1e28;
+            border: 1px solid #4b5563;
+            border-radius: 999px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .switch-pill::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #9ca3af;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+
+        .sep-toggle.active .switch-pill {
+            background-color: var(--brand-purple);
+            border-color: var(--brand-purple);
+        }
+
+        .sep-toggle.active .switch-pill::after {
+            transform: translateX(18px);
+            background-color: #ffffff;
+        }
+
+        .sep-wrap {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .sep-wrap.open {
+            display: flex;
+        }
+
+        .wheel-subbox {
+            width: 100%;
+            background-color: #070709;
+            border: 1px solid #2e2e3a;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .wheel-subbox-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .opt-btn {
+            min-width: 0;
+            min-height: 46px;
+            background-color: #0b0b0f;
+            border: 1.5px solid #24242e;
+            border-radius: 10px;
+            padding: 7px 8px;
+            text-align: left;
+            color: #f3f4f6;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .opt-btn.active-orange {
+            background-color: rgba(255, 152, 0, 0.14);
+            border-color: var(--brand-orange);
+        }
+
+        .opt-btn.active-purple {
+            background-color: var(--brand-purple-bg);
+            border-color: var(--brand-purple);
+        }
+
+        .opt-title {
+            font-size: 0.76rem;
+            font-weight: 800;
+            line-height: 1.18;
+        }
+
+        .opt-sub {
+            font-size: 0.67rem;
+            color: var(--text-muted);
+            line-height: 1.18;
+        }
+
+        .delivery-panel {
+            display: none;
+            margin-top: 9px;
+            background-color: #0b0b0f;
+            border: 1.5px solid var(--brand-purple);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .delivery-panel.open {
+            display: block;
+        }
+
+        .delivery-head {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--brand-purple-bright);
+            margin-bottom: 3px;
+        }
+
+        .delivery-p {
+            font-size: 0.73rem;
+            color: #d1d5db;
+            margin: 0 0 8px;
+        }
+
+        .mini-lbl {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 6px 0 5px;
+        }
+
+        .load-split-box {
+            margin-top: 8px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 8px;
+            font-size: 0.72rem;
+        }
+
+        .split-bar {
+            width: 100%;
+            height: 7px;
+            background-color: #1e1e28;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+            margin: 5px 0;
+        }
+
+        .split-rear {
+            background-color: var(--brand-orange);
+            height: 100%;
+        }
+
+        .split-front {
+            background-color: var(--brand-purple);
+            height: 100%;
+        }
+
+        .split-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .diag-box {
+            background-color: #0b0b0f;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .diag-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--brand-orange);
+            margin-bottom: 3px;
+        }
+
+        .diag-text {
+            margin: 0;
+            font-size: 0.78rem;
+            color: #e5e7eb;
+            line-height: 1.4;
+        }
+
+        .toast-psi {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--brand-orange-grad);
+            color: #070707;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 8px 14px;
+            border-radius: 999px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 9999;
+            white-space: nowrap;
+        }
+
+        .toast-psi.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        <!-- Navbar con botón de Configuración (Tuerca) -->
+    <!-- =====================================================================
+         VISTA 1: GESTIÓN TALLER BIKER (CAJA, DIAGNÓSTICO, HISTORIAL)
+         ===================================================================== -->
+    <div id="tallerView" class="app-container">
+        <!-- Navbar compacta con botón de Configuración (Tuerca) -->
         <nav class="navbar navbar-dark">
-            <div class="container-fluid d-flex justify-content-between align-items-center">
-                <a class="navbar-brand m-0" href="#" id="appTitleHeader"><i class="fas fa-tools me-2"></i>Taller Biker</a>
+            <div class="container-fluid d-flex justify-content-between align-items-center px-1">
+                <a class="navbar-brand m-0" href="#" id="appTitleHeader"><i class="fas fa-tools me-1"></i>Taller Biker</a>
                 <div class="d-flex align-items-center gap-2">
                     <button class="btn btn-sm btn-outline-brand" onclick="abrirConfigModal()" title="Configuración y Tarifarios"><i class="fas fa-cog"></i></button>
                     <div id="authContainer">
@@ -165,17 +1366,20 @@
             </div>
         </nav>
 
-        <div class="container-fluid pt-3 px-2">
-            <!-- 3 Pestañas de Navegación -->
-            <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
+        <div class="container-fluid pt-2 px-2" style="max-width: 600px;">
+            <!-- 4 Pestañas en 1 sola fila compacta -->
+            <ul class="nav nav-tabs mb-2" id="mainTabs" role="tablist">
                 <li class="nav-item">
-                    <button class="nav-link active" id="presupuesto-tab" data-bs-toggle="tab" data-bs-target="#presupuesto" type="button"><i class="fas fa-calculator me-1"></i> Caja / Doc</button>
+                    <button class="nav-link active" id="presupuesto-tab" data-bs-toggle="tab" data-bs-target="#presupuesto" type="button"><i class="fas fa-calculator me-1"></i>Caja / Doc</button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" id="diag-tab" data-bs-toggle="tab" data-bs-target="#diag" type="button"><i class="fas fa-stethoscope me-1"></i> Diagnóstico</button>
+                    <button class="nav-link" id="diag-tab" data-bs-toggle="tab" data-bs-target="#diag" type="button"><i class="fas fa-stethoscope me-1"></i>Diagnóstico</button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" id="historial-tab" data-bs-toggle="tab" data-bs-target="#historial" type="button"><i class="fas fa-history me-1"></i> Historial</button>
+                    <button class="nav-link" id="historial-tab" data-bs-toggle="tab" data-bs-target="#historial" type="button"><i class="fas fa-history me-1"></i>Historial</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link nav-link-psi" type="button" onclick="abrirCalculadoraPSI()" title="Abrir Calculadora de Presión de Cubiertas"><i class="fas fa-tachometer-alt me-1"></i>Calc. PSI</button>
                 </li>
             </ul>
 
@@ -184,52 +1388,53 @@
                 <div class="tab-pane fade show active" id="presupuesto">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-file-invoice-dollar me-2"></i>Emisión de Documentos</span>
-                            <button class="btn btn-sm btn-outline-secondary text-light" onclick="limpiarPresupuesto()">Limpiar</button>
+                            <span><i class="fas fa-file-invoice-dollar me-1"></i>Emisión de Documentos</span>
+                            <button class="btn btn-sm btn-outline-secondary text-light py-0 px-2" style="font-size:0.75rem;" onclick="limpiarPresupuesto()">Limpiar</button>
                         </div>
                         <div class="card-body">
-                            <div class="mb-3">
-                                <label class="form-label small text-muted mb-1"><i class="fas fa-exchange-alt me-1"></i> Tipo de documento a generar:</label>
+                            <div class="mb-2">
+                                <label class="form-label text-muted"><i class="fas fa-exchange-alt me-1"></i> Tipo de documento a generar:</label>
                                 <select id="p_tipo_doc" class="form-select select-tipo-doc" onchange="calcularPresupuestoVivo()">
                                     <option value="presupuesto" selected>Presupuesto estimado (Pre-servicio)</option>
                                     <option value="comprobante">Comprobante de pago y entrega (Final)</option>
                                 </select>
                             </div>
 
-                            <div class="row g-2 mb-3">
+                            <div class="row g-2 mb-2">
                                 <div class="col-6">
-                                    <label class="form-label small text-muted">Cliente</label>
+                                    <label class="form-label text-muted">Cliente</label>
                                     <input type="text" id="p_cliente" class="form-control" placeholder="Ej: Maxi" oninput="calcularPresupuestoVivo()">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label small text-muted">Vehículo / Bici</label>
+                                    <label class="form-label text-muted">Vehículo / Bici</label>
                                     <input type="text" id="p_bici" class="form-control" placeholder="Ej: MTB R29" oninput="calcularPresupuestoVivo()">
                                 </div>
                             </div>
 
-                            <!-- Botón para abrir el Catálogo Rápido con Buscador (CalculDoc) -->
+                            <!-- Botón Carga Rápida (CalculDoc) -->
                             <div class="mb-3">
-                                <button class="btn btn-brand w-100 py-2 fw-bold shadow-sm" onclick="abrirCatalogoModal()">
-                                    <i class="fas fa-search me-2"></i> 🔍 Carga Rápida / Tarifario (CalculDoc)
+                                <button class="btn btn-brand w-100" onclick="abrirCatalogoModal()">
+                                    <i class="fas fa-search me-1"></i> 🔍 Carga Rápida / Tarifario (CalculDoc)
                                 </button>
                             </div>
 
-                            <div class="row g-3">
-                                <div class="col-12 col-md-6">
-                                    <h6 class="small fw-bold" style="color:var(--brand-yellow);">MANO DE OBRA / SERVICIOS</h6>
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="small fw-bold mb-1 text-orange" style="font-size:0.75rem;">MANO DE OBRA / SERVICIOS</div>
                                     <div id="serviciosList"></div>
-                                    <button class="btn btn-sm btn-outline-brand w-100 mt-1" onclick="addServicioRow()"><i class="fas fa-plus me-1"></i> Agregar Servicio</button>
+                                    <button class="btn btn-outline-brand w-100 mt-1" onclick="addServicioRow()"><i class="fas fa-plus me-1"></i> Agregar Servicio</button>
                                 </div>
 
-                                <div class="col-12 col-md-6">
-                                    <h6 class="small fw-bold" style="color:var(--brand-blue);">MATERIALES / REPUESTOS</h6>
+                                <div class="col-12 mt-2">
+                                    <div class="small fw-bold mb-1 text-purple" style="font-size:0.75rem;">MATERIALES / REPUESTOS</div>
                                     <div id="repuestosList"></div>
-                                    <button class="btn btn-sm btn-brand-blue w-100 mt-1" onclick="addRepuestoRow()" style="border: 1px solid var(--brand-blue); background: transparent; color: var(--brand-blue);"><i class="fas fa-plus me-1"></i> Agregar Repuesto</button>
+                                    <button class="btn btn-outline-purple w-100 mt-1" onclick="addRepuestoRow()"><i class="fas fa-plus me-1"></i> Agregar Repuesto</button>
                                 </div>
                             </div>
 
+                            <!-- Descuentos y Pagos Adelantados -->
                             <div class="mt-3 pt-2 border-top border-secondary">
-                                <label class="form-label small text-muted d-block">Descuentos y Pagos Adelantados:</label>
+                                <label class="form-label text-muted d-block">Descuentos y Pagos Adelantados:</label>
                                 <div id="discountPresetsContainer" class="mb-2"></div>
                                 <div class="row g-2 mb-2">
                                     <div class="col-7">
@@ -239,46 +1444,46 @@
                                         <input type="number" id="p_descuento_monto" class="form-control form-control-sm" placeholder="Descuento $" oninput="calcularPresupuestoVivo()">
                                     </div>
                                 </div>
-                                <div class="row g-2">
+                                <div class="row g-2 align-items-center">
                                     <div class="col-7">
-                                        <label class="form-label small text-info m-0">Adelanto de pago / Seña ($):</label>
+                                        <label class="form-label m-0 text-purple">Adelanto de pago / Seña ($):</label>
                                     </div>
                                     <div class="col-5">
-                                        <input type="number" id="p_adelanto_monto" class="form-control form-control-sm" placeholder="Monto abonado $" oninput="calcularPresupuestoVivo()" style="border-color:var(--brand-blue);">
+                                        <input type="number" id="p_adelanto_monto" class="form-control form-control-sm" placeholder="Monto abonado $" oninput="calcularPresupuestoVivo()" style="border-color:var(--brand-purple);">
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Tabla de Totales -->
-                            <div class="p-3 border border-secondary rounded bg-black mt-3">
+                            <div class="p-2 border border-secondary rounded bg-black mt-3">
                                 <div class="row text-center align-items-center g-0">
                                     <div class="col-3 border-end border-secondary">
-                                        <small class="text-muted d-block" style="font-size:0.65rem;">M. OBRA</small>
+                                        <small class="text-muted d-block" style="font-size:0.62rem;">M. OBRA</small>
                                         <span id="subtotalServiciosDisplay" class="monto-subtotal">$0</span>
                                     </div>
                                     <div class="col-3 border-end border-secondary">
-                                        <small class="text-muted d-block" style="font-size:0.65rem;">REPUESTOS</small>
-                                        <span id="subtotalRepuestosDisplay" class="monto-subtotal" style="color:var(--brand-blue);">$0</span>
+                                        <small class="text-muted d-block" style="font-size:0.62rem;">REPUESTOS</small>
+                                        <span id="subtotalRepuestosDisplay" class="monto-subtotal text-purple">$0</span>
                                     </div>
                                     <div class="col-3 border-end border-secondary">
-                                        <small class="text-muted d-block" style="font-size:0.65rem;">TOTAL</small>
+                                        <small class="text-muted d-block" style="font-size:0.62rem;">TOTAL</small>
                                         <span id="totalFinalDisplay" class="total-highlight">$0</span>
                                     </div>
                                     <div class="col-3">
-                                        <small class="d-block" style="font-size:0.65rem; color:var(--brand-blue);">RESTA</small>
+                                        <small class="d-block text-purple" style="font-size:0.62rem;">RESTA</small>
                                         <span id="restaFinalDisplay" class="resta-highlight">$0</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mt-3">
-                                <label class="form-label small fw-bold" style="color:var(--brand-yellow);"><i class="fas fa-eye me-1"></i> Vista Previa (WhatsApp):</label>
+                                <label class="form-label fw-bold text-orange"><i class="fas fa-eye me-1"></i> Vista Previa (WhatsApp):</label>
                                 <div id="receiptPreviewBox" class="receipt-preview-box">Cargá los datos arriba para ver el texto formateado...</div>
                             </div>
 
                             <!-- BOTÓN DE ENVÍO POR WHATSAPP -->
-                            <div class="mt-3 mb-4">
-                                <button class="btn btn-brand w-100 py-3 btn-lg fw-bold" onclick="enviarPorWhatsApp()"><i class="fab fa-whatsapp me-2"></i> Enviar por WhatsApp</button>
+                            <div class="mt-3 mb-2">
+                                <button class="btn btn-brand btn-brand-lg w-100" onclick="enviarPorWhatsApp()"><i class="fab fa-whatsapp me-1"></i> Enviar por WhatsApp</button>
                             </div>
                         </div>
                     </div>
@@ -287,34 +1492,34 @@
                 <!-- DIAGNÓSTICO TÉCNICO -->
                 <div class="tab-pane fade" id="diag">
                     <div class="card">
-                        <div class="card-header bg-dark fw-bold d-flex justify-content-between align-items-center" style="color:var(--brand-yellow);">
-                            <span><i class="fas fa-stethoscope me-2"></i>Informe de Diagnóstico</span>
-                            <button class="btn btn-sm btn-outline-brand" onclick="limpiarDiagnostico()"><i class="fas fa-eraser me-1"></i> Limpiar</button>
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-stethoscope me-1"></i>Informe de Diagnóstico</span>
+                            <button class="btn btn-sm btn-outline-brand py-0 px-2" onclick="limpiarDiagnostico()"><i class="fas fa-eraser me-1"></i> Limpiar</button>
                         </div>
                         <div class="card-body">
-                            <div class="row g-2 mb-3">
+                            <div class="row g-2 mb-2">
                                 <div class="col-6">
-                                    <label class="form-label small text-muted">Cliente</label>
+                                    <label class="form-label text-muted">Cliente</label>
                                     <input type="text" id="d_cliente" class="form-control" placeholder="Ej: Germán" oninput="generarDiagnosticoTexto()">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label small text-muted">Bicicleta</label>
+                                    <label class="form-label text-muted">Bicicleta</label>
                                     <input type="text" id="d_bici" class="form-control" placeholder="Ej: MTB R29" oninput="generarDiagnosticoTexto()">
                                 </div>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label small text-muted">Detalle del Diagnóstico / Observaciones Técnicas</label>
-                                <textarea id="d_hallazgos" class="form-control" rows="5" placeholder="Escribí aquí el diagnóstico o fallas encontradas..." oninput="generarDiagnosticoTexto()"></textarea>
+                            <div class="mb-2">
+                                <label class="form-label text-muted">Detalle del Diagnóstico / Observaciones Técnicas</label>
+                                <textarea id="d_hallazgos" class="form-control" rows="4" placeholder="Escribí aquí el diagnóstico o fallas encontradas..." oninput="generarDiagnosticoTexto()"></textarea>
                             </div>
 
-                            <div class="mt-3">
-                                <label class="form-label small fw-bold" style="color:var(--brand-yellow);"><i class="fas fa-eye me-1"></i> Vista Previa Diagnóstico (WhatsApp):</label>
+                            <div class="mt-2">
+                                <label class="form-label fw-bold text-orange"><i class="fas fa-eye me-1"></i> Vista Previa Diagnóstico (WhatsApp):</label>
                                 <div id="diagPreviewBox" class="receipt-preview-box">Escribí el diagnóstico para ver el informe...</div>
                             </div>
 
-                            <div class="mt-3 mb-3">
-                                <button class="btn btn-brand w-100 py-3 btn-lg fw-bold" onclick="enviarDiagnosticoWhatsApp()"><i class="fab fa-whatsapp me-2"></i> Enviar por WhatsApp</button>
+                            <div class="mt-3 mb-2">
+                                <button class="btn btn-brand btn-brand-lg w-100" onclick="enviarDiagnosticoWhatsApp()"><i class="fab fa-whatsapp me-1"></i> Enviar por WhatsApp</button>
                             </div>
                         </div>
                     </div>
@@ -322,10 +1527,10 @@
 
                 <!-- HISTORIAL POR CLIENTES -->
                 <div class="tab-pane fade" id="historial">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="m-0" style="color:var(--brand-yellow);"><i class="fas fa-history me-2"></i>Historial por Clientes</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="m-0 fw-bold text-orange"><i class="fas fa-history me-1"></i>Historial por Clientes</h6>
                     </div>
-                    <input type="text" id="searchClientHistory" class="form-control mb-3" placeholder="Buscar cliente por nombre..." onkeyup="renderHistorialClientes()">
+                    <input type="text" id="searchClientHistory" class="form-control mb-2" placeholder="Buscar cliente por nombre..." onkeyup="renderHistorialClientes()">
                     <div id="historialClientesContainer"></div>
                 </div>
             </div>
@@ -336,109 +1541,107 @@
     <div class="modal fade" id="catalogoModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" style="color:var(--brand-yellow);"><i class="fas fa-search me-2"></i>Selección Rápida de Tarifario</h5>
+                <div class="modal-header py-2">
+                    <h6 class="modal-title text-orange fw-bold"><i class="fas fa-search me-1"></i>Selección Rápida de Tarifario</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <input type="text" id="searchCatalogInput" class="form-control" placeholder="🔍 Escribí para buscar servicio o repuesto (ej: cubierta, cambio...)" onkeyup="filtrarCatalogoModal()">
+                    <div class="mb-2">
+                        <input type="text" id="searchCatalogInput" class="form-control" placeholder="🔍 Escribí para buscar servicio (ej: cubierta, cambio...)" onkeyup="filtrarCatalogoModal()">
                     </div>
-                    <div id="modalPresetsContainer" style="max-height: 350px; overflow-y: auto;">
-                        <!-- Se llena dinámicamente -->
-                    </div>
+                    <div id="modalPresetsContainer" style="max-height: 330px; overflow-y: auto;"></div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary w-25" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-brand w-70 py-2 fw-bold" onclick="agregarServiciosSeleccionadosModal()"><i class="fas fa-check-circle me-1"></i> Aceptar y Agregar</button>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-sm btn-brand px-3" onclick="agregarServiciosSeleccionadosModal()"><i class="fas fa-check-circle me-1"></i> Aceptar y Agregar</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL DE CONFIGURACIÓN Y MEMORIA DE MATERIALES/SERVICIOS -->
+    <!-- MODAL DE CONFIGURACIÓN Y MEMORIA DE MATERIALES/SERVICIOS/DESCUENTOS -->
     <div class="modal fade" id="configModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h6 class="modal-title" style="color:var(--brand-yellow);"><i class="fas fa-cog me-2"></i>Configuración y Memoria del Taller</h6>
+                <div class="modal-header py-2">
+                    <h6 class="modal-title text-orange fw-bold"><i class="fas fa-cog me-1"></i>Configuración y Memoria del Taller</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="card mb-3" style="border-color:var(--brand-blue);">
-                        <div class="card-header bg-dark fw-bold" style="color:var(--brand-blue);"><i class="fas fa-cloud me-2"></i>Sincronización en la Nube</div>
+                    <div class="card mb-2" style="border-color:var(--brand-purple);">
+                        <div class="card-header bg-dark text-purple"><i class="fas fa-cloud me-1"></i>Sincronización en la Nube</div>
                         <div class="card-body text-center" id="userSessionCard">
                             <p class="small text-muted mb-2">Iniciá sesión para respaldar tus datos automáticamente en tu cuenta de Google.</p>
                             <button class="btn btn-sm btn-brand" onclick="loginGoogle()"><i class="fab fa-google me-1"></i> Iniciar Sesión con Google</button>
                         </div>
                     </div>
 
-                    <div class="card mb-3 border-success">
-                        <div class="card-header bg-dark text-success fw-bold"><i class="fas fa-store me-2"></i>Datos del Taller / Comprobante</div>
+                    <div class="card mb-2">
+                        <div class="card-header bg-dark text-orange"><i class="fas fa-store me-1"></i>Datos del Taller / Comprobante</div>
                         <div class="card-body">
                             <div class="row g-2 mb-2">
                                 <div class="col-12">
-                                    <label class="small text-muted">Nombre del Taller / Negocio</label>
+                                    <label class="form-label text-muted">Nombre del Taller / Negocio</label>
                                     <input type="text" id="cfg_nombre" class="form-control" value="Taller Biker">
                                 </div>
                                 <div class="col-12">
-                                    <label class="small text-muted">Dirección / Ubicación</label>
+                                    <label class="form-label text-muted">Dirección / Ubicación</label>
                                     <input type="text" id="cfg_direccion" class="form-control" value="Pablo Pizzurno 746 (Florencio Varela - Zona Sur)">
                                 </div>
                                 <div class="col-6">
-                                    <label class="small text-muted">Teléfono / WhatsApp</label>
+                                    <label class="form-label text-muted">Teléfono / WhatsApp</label>
                                     <input type="text" id="cfg_telefono" class="form-control" value="11 2497-0838">
                                 </div>
                                 <div class="col-6">
-                                    <label class="small text-muted">Alias Mercado Pago</label>
+                                    <label class="form-label text-muted">Alias Mercado Pago</label>
                                     <input type="text" id="cfg_alias" class="form-control" value="44807980.mp">
                                 </div>
                                 <div class="col-12">
-                                    <label class="small text-muted">Instagram / Redes</label>
+                                    <label class="form-label text-muted">Instagram / Redes</label>
                                     <input type="text" id="cfg_ig" class="form-control" value="@tallerbiker_">
                                 </div>
                             </div>
-                            <button class="btn btn-sm btn-brand w-100 mt-2" onclick="guardarConfigTaller()"><i class="fas fa-save me-1"></i> Guardar Datos del Taller</button>
+                            <button class="btn btn-sm btn-brand w-100 mt-1" onclick="guardarConfigTaller()"><i class="fas fa-save me-1"></i> Guardar Datos del Taller</button>
+                        </div>
+                    </div>
+
+                    <!-- MEMORIA DE DESCUENTOS (EDITABLES EN LÍNEA) -->
+                    <div class="card mb-2" style="border-color:var(--brand-purple);">
+                        <div class="card-header bg-dark text-purple text-uppercase"><i class="fas fa-percentage me-1"></i>Catálogo de Descuentos (Editables)</div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-2">Agregá nuevos descuentos o editá el nombre y monto de los existentes tocando <strong>✓</strong>:</p>
+                            <div class="row g-1 mb-2">
+                                <div class="col-6"><input type="text" id="new_disc_name" class="form-control form-control-sm" placeholder="Nombre promo"></div>
+                                <div class="col-4"><input type="number" id="new_disc_val" class="form-control form-control-sm" placeholder="Monto $"></div>
+                                <div class="col-2"><button class="btn btn-sm btn-brand-purple w-100" onclick="agregarPresetDescuento()">+</button></div>
+                            </div>
+                            <ul class="list-group list-group-flush" id="listaPresetsDescuentosConfig"></ul>
                         </div>
                     </div>
 
                     <!-- MEMORIA DE MATERIALES Y REPUESTOS -->
-                    <div class="card mb-3 border-info">
-                        <div class="card-header bg-dark text-info fw-bold"><i class="fas fa-boxes me-2"></i>Memoria de Materiales / Repuestos Guardados</div>
+                    <div class="card mb-2">
+                        <div class="card-header bg-dark text-purple"><i class="fas fa-boxes me-1"></i>Memoria de Materiales / Repuestos</div>
                         <div class="card-body">
-                            <p class="small text-muted mb-2">Aquí podés ver, editar o eliminar los repuestos que el sistema guardó automáticamente al usarlos:</p>
-                            <div class="row g-2 mb-2">
+                            <div class="row g-1 mb-2">
                                 <div class="col-6"><input type="text" id="new_rep_name" class="form-control form-control-sm" placeholder="Nombre repuesto"></div>
                                 <div class="col-4"><input type="number" id="new_rep_price" class="form-control form-control-sm" placeholder="Precio $"></div>
-                                <div class="col-2"><button class="btn btn-sm btn-brand-blue w-100" onclick="agregarRepuestoMemoria()" style="background:var(--brand-blue); color:#fff;">+</button></div>
+                                <div class="col-2"><button class="btn btn-sm btn-brand-purple w-100" onclick="agregarRepuestoMemoria()">+</button></div>
                             </div>
-                            <ul class="list-group list-group-flush" id="listaRepuestosConfig" style="max-height: 200px; overflow-y: auto;"></ul>
+                            <ul class="list-group list-group-flush" id="listaRepuestosConfig" style="max-height: 180px; overflow-y: auto;"></ul>
                         </div>
                     </div>
 
                     <!-- MEMORIA DE MANO DE OBRA -->
-                    <div class="card mb-3">
-                        <div class="card-header small text-uppercase fw-bold" style="color:var(--brand-yellow);"><i class="fas fa-bolt me-2"></i>Catálogo de Servicios y Precios</div>
+                    <div class="card">
+                        <div class="card-header bg-dark text-orange text-uppercase"><i class="fas fa-bolt me-1"></i>Catálogo de Servicios y Precios</div>
                         <div class="card-body">
-                            <div class="row g-2 mb-2">
+                            <div class="row g-1 mb-2">
                                 <div class="col-6"><input type="text" id="new_preset_name" class="form-control form-control-sm" placeholder="Nombre trabajo"></div>
                                 <div class="col-4"><input type="number" id="new_preset_price" class="form-control form-control-sm" placeholder="Precio $"></div>
                                 <div class="col-2"><button class="btn btn-sm btn-brand w-100" onclick="agregarPreset()">+</button></div>
                             </div>
-                            <ul class="list-group list-group-flush" id="listaPresetsConfig" style="max-height: 200px; overflow-y: auto;"></ul>
-                        </div>
-                    </div>
-
-                    <!-- MEMORIA DE DESCUENTOS -->
-                    <div class="card">
-                        <div class="card-header small text-uppercase fw-bold" style="color:var(--brand-blue);"><i class="fas fa-percentage me-2"></i>Catálogo de Descuentos</div>
-                        <div class="card-body">
-                            <div class="row g-2 mb-2">
-                                <div class="col-6"><input type="text" id="new_disc_name" class="form-control form-control-sm" placeholder="Motivo"></div>
-                                <div class="col-4"><input type="number" id="new_disc_val" class="form-control form-control-sm" placeholder="Monto $"></div>
-                                <div class="col-2"><button class="btn btn-sm btn-brand-blue w-100" onclick="agregarPresetDescuento()" style="background:var(--brand-blue); color:#fff;">+</button></div>
-                            </div>
-                            <ul class="list-group list-group-flush" id="listaPresetsDescuentosConfig"></ul>
+                            <ul class="list-group list-group-flush" id="listaPresetsConfig" style="max-height: 180px; overflow-y: auto;"></ul>
                         </div>
                     </div>
                 </div>
@@ -450,8 +1653,8 @@
     <div class="modal fade" id="clienteHistorialModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h6 class="modal-title" id="modalClienteTitle" style="color:var(--brand-yellow);"><i class="fas fa-user-circle me-2"></i>Historial del Cliente</h6>
+                <div class="modal-header py-2">
+                    <h6 class="modal-title text-orange fw-bold" id="modalClienteTitle"><i class="fas fa-user-circle me-1"></i>Historial del Cliente</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -465,26 +1668,574 @@
     <div class="modal fade" id="comprobanteModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h6 class="modal-title" style="color:var(--brand-yellow);"><i class="fas fa-file-invoice me-2"></i>Detalle del Registro</h6>
+                <div class="modal-header py-2">
+                    <h6 class="modal-title text-orange fw-bold"><i class="fas fa-file-invoice me-1"></i>Detalle del Registro</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <div id="comprobanteTextoView" class="receipt-preview-box mb-3"></div>
-                    <div class="d-grid gap-2" id="modalActionButtons">
-                        <!-- Botones dinámicos -->
-                    </div>
+                    <div class="d-grid gap-2" id="modalActionButtons"></div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- =====================================================================
+         VISTA 2: CALCULADORA DE PRESIÓN DE CUBIERTAS (PSI)
+         ===================================================================== -->
+    <div id="psiView">
+        <nav class="psi-topbar">
+            <span class="psi-brand-title" id="topShopName"><i class="fas fa-tools"></i> Taller Biker</span>
+            <button type="button" class="btn-back-taller" id="backToTallerBtn">← Volver al Taller</button>
+        </nav>
+
+        <div class="psi-wrap">
+            <!-- Encabezado y Guía Rápida -->
+            <header class="psi-card">
+                <div class="psi-header-row">
+                    <div>
+                        <h1 class="psi-app-title">Calculadora de Presión de Cubiertas</h1>
+                        <p class="psi-app-sub">Calibración exacta para calles de Argentina · Sin llantazos ni rebotes</p>
+                    </div>
+                    <span class="badge-psi">100% PSI</span>
+                </div>
+
+                <button type="button" id="guideBtn" class="btn-guide" aria-expanded="false">
+                    <span>📖 Guía rápida: ¿Qué significan 700c, Ruta, Fija, Gravel y Paseo?</span>
+                    <span id="guideArrow">▼</span>
+                </button>
+
+                <div id="guideDrawer" class="guide-drawer">
+                    <div class="guide-item"><strong>700c:</strong> Es el tamaño estándar de rueda grande y finita (parecida en altura a rodado 28/29). El segundo número (ej. <em>700x28c</em> o <em>700x40c</em>) es el ancho de la goma en milímetros: cuanto más finita, más PSI necesita.</div>
+                    <div class="guide-item"><strong>Ruta:</strong> Bicis de carrera de asfalto con manubrio curvo y cubiertas muy finitas (23 a 28 mm). Llevan entre 70 y 100 PSI para rodar rápido sin frenarse.</div>
+                    <div class="guide-item"><strong>Fija (Fixie):</strong> Bicis urbanas de un solo cambio directo (piñón fijo, sin rueda libre). Usan cubiertas finitas 700c igual que las de ruta.</div>
+                    <div class="guide-item"><strong>Gravel / Mixta:</strong> Rueda grande 700c pero con cubierta más ancha (32 a 45 mm) y tacos bajos. Sirve tanto para asfalto roto como para tierra y ripio.</div>
+                    <div class="guide-item"><strong>Paseo / Playera:</strong> Bicis cómodas de ciudad (rodado 26 balón ancho o rodado 28 inglés) con dibujo liso o surcos para agua.</div>
+                    <div class="guide-item"><strong>MTB (Mountain Bike):</strong> Rodado 26, 27.5 o 29 con cubiertas anchas y tacos grandes. Llevan menos PSI (25 a 42) para copiar pozos y agarrar bien.</div>
+                </div>
+            </header>
+
+            <!-- Resultados en Vivo -->
+            <section class="psi-card psi-card-results" aria-label="Resultados en vivo en PSI">
+                <div class="step-header">
+                    <div>
+                        <h2 class="step-title text-orange">Presión Recomendada Ahora</h2>
+                        <div class="step-desc">Poné estos números en el reloj del inflador</div>
+                    </div>
+                    <span id="resTireChip" class="chip-stat">29 x 2.10"</span>
+                </div>
+
+                <div class="wheels-grid">
+                    <!-- Rueda Delantera (Violeta Eléctrico) -->
+                    <div class="wheel-card wheel-front">
+                        <span class="wheel-label text-purple">● Rueda Delantera</span>
+                        <div class="psi-row">
+                            <span id="frontPsiOut" class="psi-val">29</span>
+                            <span class="psi-unit text-purple">PSI</span>
+                        </div>
+                        <span class="wheel-sub">Agarre al doblar y frenar</span>
+
+                        <div class="fine-row">
+                            <button type="button" id="frontDownBtn" class="btn-fine" data-fine="front" data-delta="-1">−1 PSI</button>
+                            <button type="button" id="frontUpBtn" class="btn-fine" data-fine="front" data-delta="1">+1 PSI</button>
+                        </div>
+                        <div id="frontFineLbl" class="fine-note"></div>
+
+                        <div class="range-wrap">
+                            <div class="range-track">
+                                <div id="frontBar" class="range-fill" style="width: 15%; background-color: var(--brand-purple);"></div>
+                            </div>
+                            <div class="range-labels">
+                                <span id="frontMinLbl">Min 28</span>
+                                <span id="frontMaxLbl">Max 50</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rueda Trasera (Naranja Ámbar) -->
+                    <div class="wheel-card wheel-rear">
+                        <span class="wheel-label text-orange">● Rueda Trasera</span>
+                        <div class="psi-row">
+                            <span id="rearPsiOut" class="psi-val">32</span>
+                            <span class="psi-unit text-orange">PSI</span>
+                        </div>
+                        <span class="wheel-sub">Carga peso sin llantazo</span>
+
+                        <div class="fine-row">
+                            <button type="button" id="rearDownBtn" class="btn-fine" data-fine="rear" data-delta="-1">−1 PSI</button>
+                            <button type="button" id="rearUpBtn" class="btn-fine" data-fine="rear" data-delta="1">+1 PSI</button>
+                        </div>
+                        <div id="rearFineLbl" class="fine-note"></div>
+
+                        <div class="range-wrap">
+                            <div class="range-track">
+                                <div id="rearBar" class="range-fill" style="width: 28%; background-color: var(--brand-orange);"></div>
+                            </div>
+                            <div class="range-labels">
+                                <span id="rearMinLbl">Min 28</span>
+                                <span id="rearMaxLbl">Max 50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="limitAlert" class="alert-box"></div>
+
+                <!-- Diagrama SVG transversal interactivo -->
+                <div class="sim-box">
+                    <div class="sim-tabs">
+                        <button type="button" class="sim-tab" data-sim="low">Muy desinflada (llantazo)</button>
+                        <button type="button" class="sim-tab active" data-sim="ideal">Tu calibración</button>
+                        <button type="button" class="sim-tab" data-sim="high">Muy dura (rebota)</button>
+                    </div>
+
+                    <svg class="sim-svg" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pisada transversal de la cubierta">
+                        <text x="180" y="16" text-anchor="middle" fill="#9ca3af" font-size="9.5" font-weight="800">CÓMO APOYA TU CUBIERTA EN LA CALLE</text>
+                        <rect x="176" y="21" width="8" height="14" rx="2" fill="#6b7280" />
+                        <path d="M 148 34 L 212 34 L 206 48 L 154 48 Z" fill="#2e2e3a" stroke="#9ca3af" stroke-width="1.8" />
+                        <text x="180" y="44" text-anchor="middle" fill="#f3f4f6" font-size="8.5" font-weight="900">ARO</text>
+
+                        <path id="simTire" d="M 154 47 C 118 58, 118 110, 144 121 L 216 121 C 242 110, 242 58, 206 47 Z"
+                              fill="#181820" stroke="#FF9800" stroke-width="3.5" stroke-linejoin="round" />
+                        <path id="simTube" d="M 158 51 C 128 61, 128 105, 150 114 L 210 114 C 232 105, 232 61, 202 51 Z"
+                              fill="#0b0b0f" stroke="#B37DFF" stroke-width="1.8" stroke-dasharray="4 3" />
+                        <text id="simTubeTxt" x="180" y="84" text-anchor="middle" fill="#B37DFF" font-size="9.5" font-weight="900">CÁMARA PROTEGIDA</text>
+
+                        <g id="simPinch" opacity="0">
+                            <circle cx="144" cy="115" r="6" fill="#ef4444" />
+                            <circle cx="216" cy="115" r="6" fill="#ef4444" />
+                            <text x="180" y="105" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="900">¡MORDEDURA DE CÁMARA!</text>
+                        </g>
+
+                        <g id="simBounce" opacity="0">
+                            <path d="M 114 95 L 100 78 M 100 78 L 108 79 M 100 78 L 99 86" stroke="#FF9800" stroke-width="2.4" stroke-linecap="round" />
+                            <path d="M 246 95 L 260 78 M 260 78 L 252 79 M 260 78 L 261 86" stroke="#FF9800" stroke-width="2.4" stroke-linecap="round" />
+                            <text x="180" y="105" text-anchor="middle" fill="#FFB347" font-size="9" font-weight="900">REBOTE Y POCO AGARRE</text>
+                        </g>
+
+                        <line id="simContact" x1="144" y1="122" x2="216" y2="122" stroke="#FF9800" stroke-width="4.5" stroke-linecap="round" />
+                        <rect x="0" y="123" width="360" height="27" fill="#181820" />
+                        <line x1="0" y1="123" x2="360" y2="123" stroke="#3f3f4e" stroke-width="2" />
+                        <text id="simStreet" x="180" y="140" text-anchor="middle" fill="#d1d5db" font-size="9.5" font-weight="800">
+                            HUELLA IDEAL: BUEN AGARRE Y ABSORCIÓN EN POZOS
+                        </text>
+                    </svg>
+
+                    <p id="simCaption" class="sim-caption">La goma apoya pareja: absorbe pozos sin aplastarse contra el aro.</p>
+                </div>
+
+                <div class="wa-actions">
+                    <button type="button" id="sendWaBtn" class="btn-wa">📲 Enviar WhatsApp</button>
+                    <button type="button" id="copyBtn" class="btn-wa btn-wa-copy">📋 Copiar texto</button>
+                </div>
+            </section>
+
+            <!-- PASO 1: PESO Y CARGA -->
+            <section class="psi-card" aria-label="Paso 1: Tu peso y carga">
+                <div class="step-header">
+                    <div class="step-left">
+                        <span class="step-num">1</span>
+                        <div>
+                            <h2 class="step-title">Tu Peso y Mochila / Carga</h2>
+                            <div class="step-desc">A mayor peso total, más aire necesita la cubierta</div>
+                        </div>
+                    </div>
+                    <span id="totalKgChip" class="chip-stat">Total: 70 kg</span>
+                </div>
+
+                <div class="field-block">
+                    <div class="field-top">
+                        <span class="field-label">Tu peso corporal</span>
+                    </div>
+
+                    <div class="weight-controls">
+                        <button type="button" class="btn-step" data-wdelta="-5">−5</button>
+                        <button type="button" class="btn-step" data-wdelta="-1">−1</button>
+                        <div class="num-box">
+                            <input id="weightInput" class="num-input" type="number" min="40" max="150" value="70" aria-label="Tu peso en kg" />
+                            <span class="num-suffix">kg</span>
+                        </div>
+                        <button type="button" class="btn-step" data-wdelta="1">+1</button>
+                        <button type="button" class="btn-step" data-wdelta="5">+5</button>
+                    </div>
+
+                    <input id="weightSlider" type="range" min="40" max="150" value="70" aria-label="Deslizador de peso corporal" />
+                </div>
+
+                <div class="field-block" style="padding-top: 10px; border-top: 1px solid var(--border-color);">
+                    <div class="field-top">
+                        <span class="field-label">Mochila / Carga</span>
+                        <span id="cargoChip" class="chip-stat text-purple">0 kg</span>
+                    </div>
+
+                    <input id="cargoSlider" type="range" min="0" max="20" value="0" aria-label="Deslizador de mochila o carga" style="accent-color: var(--brand-purple);" />
+
+                    <div class="cargo-grid">
+                        <button type="button" class="btn-cargo active" data-cargo="0">Sin carga<br><strong>0 kg</strong></button>
+                        <button type="button" class="btn-cargo" data-cargo="4">Liviana<br><strong>4 kg</strong></button>
+                        <button type="button" class="btn-cargo" data-cargo="8">Media<br><strong>8 kg</strong></button>
+                        <button type="button" class="btn-cargo" data-cargo="12">Súper / Pesada<br><strong>12 kg</strong></button>
+                        <button type="button" class="btn-cargo" data-cargo="15">Tope cargado<br><strong>15 kg</strong></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PASO 2: CUBIERTA Y DIBUJO DE TACOS -->
+            <section class="psi-card" aria-label="Paso 2: Tu cubierta y dibujo de tacos">
+                <div class="step-header">
+                    <div class="step-left">
+                        <span class="step-num">2</span>
+                        <div>
+                            <h2 class="step-title">Tu Cubierta y Dibujo de Tacos</h2>
+                            <div class="step-desc">Mirala de frente y elegí su dibujo y medida</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tread-grid">
+                    <button type="button" class="tread-card" data-tread="lisa">
+                        <svg width="64" height="38" viewBox="0 0 72 44" aria-hidden="true">
+                            <rect x="27" y="4" width="18" height="36" rx="5" fill="#181820" stroke="#B37DFF" stroke-width="2" />
+                            <line x1="36" y1="6" x2="36" y2="38" stroke="#4b5563" stroke-width="1" stroke-dasharray="3 3" />
+                        </svg>
+                        <span class="tread-title">Lisa (sin tacos)</span>
+                        <span class="tread-sub">Ruta / Fija (700c)</span>
+                    </button>
+
+                    <button type="button" class="tread-card" data-tread="surcos">
+                        <svg width="64" height="38" viewBox="0 0 72 44" aria-hidden="true">
+                            <rect x="19" y="4" width="34" height="36" rx="7" fill="#181820" stroke="#B37DFF" stroke-width="2" />
+                            <path d="M 28 8 L 36 14 L 44 8 M 28 19 L 36 25 L 44 19 M 28 30 L 36 36 L 44 30" stroke="#9ca3af" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                        </svg>
+                        <span class="tread-title">Surcos de calle</span>
+                        <span class="tread-sub">Paseo / Playera</span>
+                    </button>
+
+                    <button type="button" class="tread-card" data-tread="finos">
+                        <svg width="64" height="38" viewBox="0 0 72 44" aria-hidden="true">
+                            <rect x="21" y="4" width="30" height="36" rx="6" fill="#181820" stroke="#B37DFF" stroke-width="2" />
+                            <g fill="#d1d5db">
+                                <rect x="23" y="8" width="4" height="4" rx="1" /><rect x="45" y="8" width="4" height="4" rx="1" />
+                                <rect x="23" y="16" width="4" height="4" rx="1" /><rect x="45" y="16" width="4" height="4" rx="1" />
+                                <rect x="23" y="24" width="4" height="4" rx="1" /><rect x="45" y="24" width="4" height="4" rx="1" />
+                                <rect x="23" y="32" width="4" height="4" rx="1" /><rect x="45" y="32" width="4" height="4" rx="1" />
+                                <rect x="34" y="11" width="4" height="4" rx="1" /><rect x="34" y="20" width="4" height="4" rx="1" /><rect x="34" y="29" width="4" height="4" rx="1" />
+                            </g>
+                        </svg>
+                        <span class="tread-title">Tacos finos / chicos</span>
+                        <span class="tread-sub">Gravel / Mixta</span>
+                    </button>
+
+                    <button type="button" class="tread-card active" data-tread="grandes">
+                        <svg width="64" height="38" viewBox="0 0 72 44" aria-hidden="true">
+                            <rect x="16" y="4" width="40" height="36" rx="7" fill="#181820" stroke="#FF9800" stroke-width="2" />
+                            <g fill="#f3f4f6">
+                                <rect x="13" y="7" width="6" height="6" rx="1.5" /><rect x="53" y="7" width="6" height="6" rx="1.5" />
+                                <rect x="13" y="19" width="6" height="6" rx="1.5" /><rect x="53" y="19" width="6" height="6" rx="1.5" />
+                                <rect x="13" y="31" width="6" height="6" rx="1.5" /><rect x="53" y="31" width="6" height="6" rx="1.5" />
+                                <rect x="27" y="11" width="7" height="5" rx="1" /><rect x="38" y="11" width="7" height="5" rx="1" />
+                                <rect x="27" y="26" width="7" height="5" rx="1" /><rect x="38" y="26" width="7" height="5" rx="1" />
+                            </g>
+                        </svg>
+                        <span class="tread-title">Tacos grandes</span>
+                        <span class="tread-sub">MTB / Montaña</span>
+                    </button>
+                </div>
+
+                <label for="tireSelect" class="field-label" style="display: block; margin-bottom: 5px;">Medida exacta escrita al costado de tu goma</label>
+                <select id="tireSelect" class="select-tire">
+                    <optgroup label="Paseo / Playera">
+                        <option value="paseo_26_2125">26 x 2.125" — Playera clásica (54 mm)</option>
+                        <option value="paseo_26_195">26 x 1.95" — Paseo / Urbana (50 mm)</option>
+                        <option value="paseo_28_15">28 x 1 1/2 — Inglesa / Antigua (40 mm)</option>
+                    </optgroup>
+                    <optgroup label="MTB (Mountain Bike)">
+                        <option value="mtb_29_225">29 x 2.25" — MTB ancha (57 mm)</option>
+                        <option value="mtb_29_210" selected>29 x 2.10" — MTB estándar (53 mm)</option>
+                        <option value="mtb_275_210">27.5 x 2.10" — MTB intermedia (53 mm)</option>
+                        <option value="mtb_26_210">26 x 2.10" — MTB clásica (53 mm)</option>
+                        <option value="mtb_26_195">26 x 1.95" — MTB mixta (50 mm)</option>
+                    </optgroup>
+                    <optgroup label="Gravel / Urbana (700c)">
+                        <option value="gravel_700_45">700 x 45c — Gravel ancha (45 mm)</option>
+                        <option value="gravel_700_40">700 x 40c — Gravel / Urbana (40 mm)</option>
+                        <option value="gravel_700_38">700 x 38c — Híbrida / Ciudad (38 mm)</option>
+                        <option value="gravel_700_35">700 x 35c — Urbana ágil (35 mm)</option>
+                        <option value="gravel_700_32">700 x 32c — Endurance / Mixta (32 mm)</option>
+                    </optgroup>
+                    <optgroup label="Ruta / Fija (700c)">
+                        <option value="ruta_700_28">700 x 28c — Ruta / Fija cómoda (28 mm)</option>
+                        <option value="ruta_700_25">700 x 25c — Ruta / Fija estándar (25 mm)</option>
+                        <option value="ruta_700_23">700 x 23c — Ruta fina (23 mm)</option>
+                    </optgroup>
+                </select>
+
+                <div class="comp-card">
+                    <div class="comp-head">
+                        <span>Comparador visual de tu cubierta</span>
+                        <span id="compDimsBadge">53 mm · Taco: 4.5 mm (altos)</span>
+                    </div>
+
+                    <svg class="comp-svg" viewBox="0 0 360 118" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista frontal y perfil lateral de la cubierta">
+                        <line x1="180" y1="8" x2="180" y2="110" stroke="#24242e" stroke-width="1.5" stroke-dasharray="4 4" />
+                        <text x="90" y="16" text-anchor="middle" fill="#9ca3af" font-size="9" font-weight="800">VISTA FRONTAL (ANCHO)</text>
+                        <text x="270" y="16" text-anchor="middle" fill="#9ca3af" font-size="9" font-weight="800">PERFIL LATERAL (TACO)</text>
+                        <g id="compFrontSvg"></g>
+                        <g id="compSideSvg"></g>
+                    </svg>
+
+                    <div id="behaviorBox" class="behavior-list"></div>
+                </div>
+
+                <div class="limits-box">
+                    <div class="limits-intro">
+                        <strong>Límites grabados en tu cubierta</strong> (dice <em>MIN ... - MAX ... PSI</em>). Tocá <strong>−</strong> o <strong>+</strong> si tu goma marca otros números:
+                    </div>
+
+                    <div id="sharedLimitsWrap" class="limits-stack">
+                        <div class="limit-row">
+                            <div class="limit-info">
+                                <span class="limit-name text-purple">Mínima PSI</span>
+                                <span class="limit-hint">Ambas ruedas</span>
+                            </div>
+                            <div class="limit-ctrl">
+                                <button type="button" class="btn-lim" data-lim="min" data-delta="-1" aria-label="Bajar mínima PSI">−</button>
+                                <div class="lim-num-box">
+                                    <input id="minPsiInput" class="lim-input" type="number" min="10" max="140" value="28" aria-label="Mínima PSI" />
+                                    <span class="lim-suffix">PSI</span>
+                                </div>
+                                <button type="button" class="btn-lim" data-lim="min" data-delta="1" aria-label="Subir mínima PSI">+</button>
+                            </div>
+                        </div>
+
+                        <div class="limit-row">
+                            <div class="limit-info">
+                                <span class="limit-name text-orange">Máxima PSI</span>
+                                <span class="limit-hint">Ambas ruedas</span>
+                            </div>
+                            <div class="limit-ctrl">
+                                <button type="button" class="btn-lim" data-lim="max" data-delta="-1" aria-label="Bajar máxima PSI">−</button>
+                                <div class="lim-num-box">
+                                    <input id="maxPsiInput" class="lim-input" type="number" min="15" max="160" value="50" aria-label="Máxima PSI" />
+                                    <span class="lim-suffix">PSI</span>
+                                </div>
+                                <button type="button" class="btn-lim" data-lim="max" data-delta="1" aria-label="Subir máxima PSI">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sepToggle" class="sep-toggle" role="switch" aria-checked="false" tabindex="0">
+                        <span class="sep-toggle-lbl">¿Tenés cubiertas distintas adelante y atrás?</span>
+                        <span class="switch-pill" aria-hidden="true"></span>
+                    </div>
+
+                    <div id="sepLimitsWrap" class="sep-wrap">
+                        <div class="wheel-subbox">
+                            <div class="wheel-subbox-title text-purple">● Rueda Delantera (límites)</div>
+                            <div class="limit-row">
+                                <div class="limit-info">
+                                    <span class="limit-name text-purple">Mínima PSI</span>
+                                    <span class="limit-hint">Delantera</span>
+                                </div>
+                                <div class="limit-ctrl">
+                                    <button type="button" class="btn-lim" data-lim="fmin" data-delta="-1">−</button>
+                                    <div class="lim-num-box">
+                                        <input id="fMinInput" class="lim-input" type="number" min="10" max="140" value="28" />
+                                        <span class="lim-suffix">PSI</span>
+                                    </div>
+                                    <button type="button" class="btn-lim" data-lim="fmin" data-delta="1">+</button>
+                                </div>
+                            </div>
+
+                            <div class="limit-row">
+                                <div class="limit-info">
+                                    <span class="limit-name text-orange">Máxima PSI</span>
+                                    <span class="limit-hint">Delantera</span>
+                                </div>
+                                <div class="limit-ctrl">
+                                    <button type="button" class="btn-lim" data-lim="fmax" data-delta="-1">−</button>
+                                    <div class="lim-num-box">
+                                        <input id="fMaxInput" class="lim-input" type="number" min="15" max="160" value="50" />
+                                        <span class="lim-suffix">PSI</span>
+                                    </div>
+                                    <button type="button" class="btn-lim" data-lim="fmax" data-delta="1">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wheel-subbox">
+                            <div class="wheel-subbox-title text-orange">● Rueda Trasera (límites)</div>
+                            <div class="limit-row">
+                                <div class="limit-info">
+                                    <span class="limit-name text-purple">Mínima PSI</span>
+                                    <span class="limit-hint">Trasera</span>
+                                </div>
+                                <div class="limit-ctrl">
+                                    <button type="button" class="btn-lim" data-lim="rmin" data-delta="-1">−</button>
+                                    <div class="lim-num-box">
+                                        <input id="rMinInput" class="lim-input" type="number" min="10" max="140" value="28" />
+                                        <span class="lim-suffix">PSI</span>
+                                    </div>
+                                    <button type="button" class="btn-lim" data-lim="rmin" data-delta="1">+</button>
+                                </div>
+                            </div>
+
+                            <div class="limit-row">
+                                <div class="limit-info">
+                                    <span class="limit-name text-orange">Máxima PSI</span>
+                                    <span class="limit-hint">Trasera</span>
+                                </div>
+                                <div class="limit-ctrl">
+                                    <button type="button" class="btn-lim" data-lim="rmax" data-delta="-1">−</button>
+                                    <div class="lim-num-box">
+                                        <input id="rMaxInput" class="lim-input" type="number" min="15" max="160" value="50" />
+                                        <span class="lim-suffix">PSI</span>
+                                    </div>
+                                    <button type="button" class="btn-lim" data-lim="rmax" data-delta="1">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PASO 3: USO, TERRENO Y CUADRO -->
+            <section class="psi-card" aria-label="Paso 3: Uso, terreno y cuadro">
+                <div class="step-header">
+                    <div class="step-left">
+                        <span class="step-num">3</span>
+                        <div>
+                            <h2 class="step-title">Uso, Terreno y Cuadro</h2>
+                            <div class="step-desc">Ajusta el agarre según el piso y la suspensión</div>
+                        </div>
+                    </div>
+                </div>
+
+                <span class="field-label" style="display: block; margin-bottom: 6px;">¿Por dónde y cómo usás la bici?</span>
+                <div class="options-grid">
+                    <button type="button" class="opt-btn usage-btn active-orange" data-usage="ciudad">
+                        <span class="opt-title">Calle / Ciudad</span>
+                        <span class="opt-sub">Asfalto urbano, lomos y cordones</span>
+                    </button>
+
+                    <button type="button" class="opt-btn usage-btn" data-usage="reparto">
+                        <span class="opt-title">🛵 Trabajo / Reparto (Delivery)</span>
+                        <span class="opt-sub">Pedidos pesados en mochila o caja</span>
+                    </button>
+
+                    <button type="button" class="opt-btn usage-btn" data-usage="tierra">
+                        <span class="opt-title">Tierra / Ripio / Pozos</span>
+                        <span class="opt-sub">Calle rota, barro o senderos</span>
+                    </button>
+
+                    <button type="button" class="opt-btn usage-btn" data-usage="ruta">
+                        <span class="opt-title">Ruta / Asfalto liso</span>
+                        <span class="opt-sub">Pavimento parejo para rodar rápido</span>
+                    </button>
+                </div>
+
+                <!-- Panel dedicado Trabajo / Reparto -->
+                <div id="deliveryPanel" class="delivery-panel">
+                    <div class="delivery-head">🎒 Modo Trabajo / Reparto (Delivery)</div>
+                    <p class="delivery-p">Evita llantazos atrás cuando llevás pedidos pesados sin rebotar cuando volvés vacío.</p>
+
+                    <span class="mini-lbl">Modalidad del turno</span>
+                    <div class="options-grid">
+                        <button type="button" class="opt-btn shift-btn active-purple" data-shift="variable">
+                            <span class="opt-title">Turno variable (0 a 15 kg)</span>
+                            <span class="opt-sub">Promedia carga + margen anti-llantazo atrás</span>
+                        </button>
+                        <button type="button" class="opt-btn shift-btn" data-shift="fija">
+                            <span class="opt-title">Carga pesada fija</span>
+                            <span class="opt-sub">Calibra al 100% del peso cargado</span>
+                        </button>
+                    </div>
+
+                    <span class="mini-lbl">Ubicación de la carga</span>
+                    <div class="options-grid">
+                        <button type="button" class="opt-btn loc-btn active-purple" data-loc="espalda">
+                            <span class="opt-title">Mochila en espalda</span>
+                            <span class="opt-sub">75% atrás / 25% adelante</span>
+                        </button>
+                        <button type="button" class="opt-btn loc-btn" data-loc="caja">
+                            <span class="opt-title">Portaequipaje / Caja</span>
+                            <span class="opt-sub">88% atrás / 12% adelante</span>
+                        </button>
+                    </div>
+
+                    <div class="load-split-box">
+                        <div style="display: flex; justify-content: space-between; gap: 5px; font-weight: 700;">
+                            <span id="splitModeTitle">Kilos extra por rueda (prom. turno):</span>
+                            <span id="splitSummaryTxt" class="text-orange">+0.0 kg atrás / +0.0 kg adel.</span>
+                        </div>
+                        <div class="split-bar">
+                            <div id="splitRearBar" class="split-rear" style="width: 75%;"></div>
+                            <div id="splitFrontBar" class="split-front" style="width: 25%;"></div>
+                        </div>
+                        <div class="split-legend">
+                            <span id="splitRearLbl" class="text-orange">Atrás: 75% (+0.0 kg)</span>
+                            <span id="splitFrontLbl" class="text-purple">Adelante: 25% (+0.0 kg)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tipo de cuadro -->
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                    <span class="field-label" style="display: block; margin-bottom: 6px;">Tipo de cuadro / suspensión</span>
+                    <div class="options-grid" style="grid-template-columns: 1fr;">
+                        <button type="button" class="opt-btn frame-btn" data-frame="rigida">
+                            <span class="opt-title">Rígida (sin suspensión)</span>
+                            <span class="opt-sub">Horquilla fija: la cubierta absorbe todos los golpes</span>
+                        </button>
+                        <button type="button" class="opt-btn frame-btn active-orange" data-frame="delantera">
+                            <span class="opt-title">Suspensión delantera (MTB)</span>
+                            <span class="opt-sub">Amortiguador adelante y cuadro rígido atrás</span>
+                        </button>
+                        <button type="button" class="opt-btn frame-btn" data-frame="doble">
+                            <span class="opt-title">Doble suspensión</span>
+                            <span class="opt-sub">Amortiguación adelante y atrás</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="diag-box">
+                    <div class="diag-title">Diagnóstico en vivo</div>
+                    <p id="diagText" class="diag-text"></p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Toast de confirmación -->
+    <div id="toast" class="toast-psi" role="status" aria-live="polite">¡Resumen en PSI copiado para WhatsApp!</div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Registro del Service Worker robusto para modo sin conexión (PWA Offline)
+        // =========================================================================
+        // NAVEGACIÓN ENTRE TALLER BIKER Y CALCULADORA DE PSI (SIN RECARGAR)
+        // =========================================================================
+        function abrirCalculadoraPSI() {
+            document.getElementById('tallerView').style.display = 'none';
+            document.getElementById('psiView').style.display = 'block';
+            var topEl = document.getElementById('topShopName');
+            if (topEl) topEl.innerHTML = '<i class="fas fa-tools"></i> ' + configTaller.nombre;
+            window.scrollTo(0, 0);
+        }
+
+        function volverAlTaller() {
+            document.getElementById('psiView').style.display = 'none';
+            document.getElementById('tallerView').style.display = 'flex';
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('backToTallerBtn').addEventListener('click', volverAlTaller);
+
+        // =========================================================================
+        // SERVICE WORKER & FIREBASE
+        // =========================================================================
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').then(reg => {
+                navigator.serviceWorker.register('/sw.js').then(() => {
                     console.log('Service Worker registrado correctamente');
                 }).catch(err => {
                     console.log('Error al registrar Service Worker:', err);
@@ -507,17 +2258,10 @@
         if (firebaseConfig.apiKey !== "TU_API_KEY") {
             try {
                 firebase.initializeApp(firebaseConfig);
-                // Habilitar persistencia offline en Firestore para que funcione sin internet
-                firebase.firestore().enablePersistence({synchronizeTabs: true}).catch((err) => {
-                    if (err.code == 'failed-precondition') {
-                        console.log('Persistencia falló por múltiples pestañas abiertas.');
-                    } else if (err.code == 'unimplemented') {
-                        console.log('El navegador no soporta persistencia offline.');
-                    }
-                });
+                firebase.firestore().enablePersistence({synchronizeTabs: true}).catch(() => {});
                 db = firebase.firestore();
                 auth = firebase.auth();
-                auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+                auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
                 auth.onAuthStateChanged(user => {
                     if (user) {
@@ -529,11 +2273,14 @@
                         updateUserUI(null);
                     }
                 });
-            } catch(e) {
+            } catch (e) {
                 console.log("Trabajando en modo local independiente.");
             }
         }
 
+        // =========================================================================
+        // DATOS Y CONFIGURACIÓN DEL TALLER
+        // =========================================================================
         let configTaller = JSON.parse(localStorage.getItem('tb_cfg_taller')) || {
             nombre: "Taller Biker",
             direccion: "Pablo Pizzurno 746 (Florencio Varela - Zona Sur)",
@@ -586,7 +2333,8 @@
         ];
 
         let presetsDescuentos = JSON.parse(localStorage.getItem('tb_disc_presets')) || [
-            { nombre: "Descuento Especial Riders / Repartidores", monto: 2500 }
+            { nombre: "Promo Rider / Repartidor", monto: 2500 },
+            { nombre: "Promo Amig@ / Compañer@", monto: 2000 }
         ];
 
         let historialComprobantes = JSON.parse(localStorage.getItem('tb_historial')) || [];
@@ -610,18 +2358,13 @@
             localStorage.setItem('tb_historial', JSON.stringify(historialComprobantes));
             localStorage.setItem('tb_cfg_taller', JSON.stringify(configTaller));
 
-            // Si recupera internet, sincroniza automáticamente
             if (currentUser && db && navigator.onLine) {
                 sincronizarHaciaNube();
             }
         }
 
-        // Detector automático de conexión online/offline
         window.addEventListener('online', () => {
-            console.log("¡Conexión restablecida! Sincronizando con la nube...");
-            if (currentUser && db) {
-                sincronizarHaciaNube();
-            }
+            if (currentUser && db) sincronizarHaciaNube();
         });
 
         function abrirConfigModal() {
@@ -632,25 +2375,23 @@
         }
 
         function sincronizarHaciaNube() {
-            if(!currentUser || !db || !navigator.onLine) return;
+            if (!currentUser || !db || !navigator.onLine) return;
             db.collection('usuarios').doc(currentUser.uid).set({
                 presets, repuestosGuardados, presetsDescuentos, historialComprobantes, configTaller,
                 ultimaSync: new Date().toISOString()
-            }, { merge: true }).catch(err => {
-                console.log("Sincronización pendiente (sin conexión real).");
-            });
+            }, { merge: true }).catch(() => {});
         }
 
         function sincronizarDesdeNube() {
-            if(!currentUser || !db || !navigator.onLine) return;
+            if (!currentUser || !db || !navigator.onLine) return;
             db.collection('usuarios').doc(currentUser.uid).get().then(doc => {
-                if(doc.exists) {
+                if (doc.exists) {
                     const data = doc.data();
-                    if(data.presets) presets = data.presets;
-                    if(data.repuestosGuardados) repuestosGuardados = data.repuestosGuardados;
-                    if(data.presetsDescuentos) presetsDescuentos = data.presetsDescuentos;
-                    if(data.historialComprobantes) historialComprobantes = data.historialComprobantes;
-                    if(data.configTaller) configTaller = data.configTaller;
+                    if (data.presets) presets = data.presets;
+                    if (data.repuestosGuardados) repuestosGuardados = data.repuestosGuardados;
+                    if (data.presetsDescuentos) presetsDescuentos = data.presetsDescuentos;
+                    if (data.historialComprobantes) historialComprobantes = data.historialComprobantes;
+                    if (data.configTaller) configTaller = data.configTaller;
                     
                     saveData();
                     cargarInputsConfig();
@@ -659,16 +2400,16 @@
                     renderPresetsDescuentos();
                     renderHistorialClientes();
                 }
-            }).catch(()=>{});
+            }).catch(() => {});
         }
 
         function updateUserUI(user) {
             const authContainer = document.getElementById('authContainer');
             const userCard = document.getElementById('userSessionCard');
 
-            if(user) {
+            if (user) {
                 const fullName = user.displayName ? user.displayName : 'Maxi';
-                const photo = user.photoURL ? `<img src="${user.photoURL}" class="user-avatar-nav" alt="Profile">` : `<i class="fas fa-user-circle fa-lg" style="color:var(--brand-yellow);"></i>`;
+                const photo = user.photoURL ? `<img src="${user.photoURL}" class="user-avatar-nav" alt="Profile">` : `<i class="fas fa-user-circle fa-lg text-orange"></i>`;
                 
                 authContainer.innerHTML = `
                     <div class="user-profile-badge" onclick="abrirConfigModal()">
@@ -678,7 +2419,7 @@
                 `;
                 userCard.innerHTML = `
                     <div class="mb-2">
-                        <strong class="d-block" style="color:var(--brand-yellow);"><i class="fas fa-check-circle me-1"></i> Sincronización activa</strong>
+                        <strong class="d-block text-orange"><i class="fas fa-check-circle me-1"></i> Sincronización activa</strong>
                         <small class="text-muted">${user.email}</small>
                     </div>
                     <button class="btn btn-sm btn-outline-danger" onclick="logoutGoogle()"><i class="fas fa-sign-out-alt me-1"></i> Cerrar Sesión</button>
@@ -709,8 +2450,8 @@
         }
 
         function logoutGoogle() {
-            if(confirm("¿Seguro querés cerrar sesión?")) {
-                if(auth) auth.signOut();
+            if (confirm("¿Seguro querés cerrar sesión?")) {
+                if (auth) auth.signOut();
             }
         }
 
@@ -720,11 +2461,13 @@
             document.getElementById('cfg_telefono').value = configTaller.telefono;
             document.getElementById('cfg_alias').value = configTaller.alias;
             document.getElementById('cfg_ig').value = configTaller.ig;
-            document.getElementById('appTitleHeader').innerHTML = `<i class="fas fa-tools me-2"></i>${configTaller.nombre}`;
+            document.getElementById('appTitleHeader').innerHTML = `<i class="fas fa-tools me-1"></i>${configTaller.nombre}`;
+            var topEl = document.getElementById('topShopName');
+            if (topEl) topEl.innerHTML = `<i class="fas fa-tools"></i> ${configTaller.nombre}`;
         }
 
         function guardarConfigTaller() {
-            configTaller.nombre = document.getElementById('cfg_nombre').value || "Mi Taller";
+            configTaller.nombre = document.getElementById('cfg_nombre').value || "Taller Biker";
             configTaller.direccion = document.getElementById('cfg_direccion').value || "";
             configTaller.telefono = document.getElementById('cfg_telefono').value || "";
             configTaller.alias = document.getElementById('cfg_alias').value || "";
@@ -753,7 +2496,7 @@
 
         function addRepuestoRow(nombre = '', precio = '', cantidad = 1) {
             const container = document.getElementById('repuestosList');
-            const datalistId = 'dl_repuestos_' + Date.now() + Math.floor(Math.random()*1000);
+            const datalistId = 'dl_repuestos_' + Date.now() + Math.floor(Math.random() * 1000);
             
             let optionsHtml = '';
             repuestosGuardados.forEach(r => {
@@ -807,9 +2550,9 @@
         function agregarRepuestoMemoria() {
             const n = document.getElementById('new_rep_name').value.trim();
             const p = parseFloat(document.getElementById('new_rep_price').value);
-            if(n && !isNaN(p)) {
+            if (n && !isNaN(p)) {
                 const existente = repuestosGuardados.find(r => r.nombre.toLowerCase() === n.toLowerCase());
-                if(existente) {
+                if (existente) {
                     existente.precio = p;
                 } else {
                     repuestosGuardados.push({ nombre: n, precio: p });
@@ -818,7 +2561,6 @@
                 document.getElementById('new_rep_price').value = '';
                 saveData();
                 renderRepuestosConfigList();
-                alert(`¡Material "${n}" guardado en memoria con éxito!`);
             } else {
                 alert("Ingresá un nombre y un precio válido.");
             }
@@ -832,7 +2574,7 @@
 
         function renderRepuestosConfigList() {
             const listConfig = document.getElementById('listaRepuestosConfig');
-            if(!listConfig) return;
+            if (!listConfig) return;
             listConfig.innerHTML = '';
 
             repuestosGuardados.forEach((r, idx) => {
@@ -854,8 +2596,8 @@
         function renderPresetsModal(filtro = '') {
             const container = document.getElementById('modalPresetsContainer');
             const listConfig = document.getElementById('listaPresetsConfig');
-            if(container) container.innerHTML = ''; 
-            if(listConfig) listConfig.innerHTML = '';
+            if (container) container.innerHTML = ''; 
+            if (listConfig) listConfig.innerHTML = '';
 
             const filtroLower = filtro.toLowerCase().trim();
 
@@ -868,12 +2610,12 @@
                                 <input type="checkbox" class="preset-checkbox me-2" data-nombre="${p.nombre.replace(/"/g, '&quot;')}" data-precio="${p.precio}">
                                 <span>${p.nombre}</span>
                             </div>
-                            <span class="text-warning fw-bold ms-2">$${p.precio.toLocaleString()}</span>
+                            <span class="text-orange fw-bold ms-2">$${p.precio.toLocaleString()}</span>
                         </label>
                     `;
                 }
 
-                if(listConfig) {
+                if (listConfig) {
                     listConfig.innerHTML += `<li class="list-group-item bg-dark text-light d-flex justify-content-between p-2 small"><span>${p.nombre} - $${p.precio.toLocaleString()}</span><button class="btn btn-sm btn-outline-danger p-0 px-2" onclick="borrarPreset(${idx})">×</button></li>`;
                 }
             });
@@ -901,26 +2643,56 @@
             
             const modalEl = document.getElementById('catalogoModal');
             const modalObj = bootstrap.Modal.getInstance(modalEl);
-            if(modalObj) modalObj.hide();
+            if (modalObj) modalObj.hide();
         }
 
         function agregarPreset() {
-            const n = document.getElementById('new_preset_name').value;
+            const n = document.getElementById('new_preset_name').value.trim();
             const p = parseFloat(document.getElementById('new_preset_price').value);
-            if(n && p) { presets.push({nombre: n, precio: p}); saveData(); renderPresetsModal(); }
+            if (n && p) {
+                presets.push({ nombre: n, precio: p });
+                document.getElementById('new_preset_name').value = '';
+                document.getElementById('new_preset_price').value = '';
+                saveData();
+                renderPresetsModal();
+            }
         }
 
-        function borrarPreset(idx) { presets.splice(idx,1); saveData(); renderPresetsModal(); }
+        function borrarPreset(idx) {
+            presets.splice(idx, 1);
+            saveData();
+            renderPresetsModal();
+        }
 
+        // =========================================================================
+        // CATÁLOGO DE DESCUENTOS (CON EDICIÓN DIRECTA EN CONFIGURACIÓN)
+        // =========================================================================
         function renderPresetsDescuentos() {
             const container = document.getElementById('discountPresetsContainer');
             const listConfig = document.getElementById('listaPresetsDescuentosConfig');
-            if(!container || !listConfig) return;
-            container.innerHTML = ''; listConfig.innerHTML = '';
+            if (!container || !listConfig) return;
+            container.innerHTML = '';
+            listConfig.innerHTML = '';
 
             presetsDescuentos.forEach((d, idx) => {
-                container.innerHTML += `<span class="preset-badge" style="color:var(--brand-blue); border-color:var(--brand-blue); background:#091424; cursor:pointer; padding:6px 12px; border-radius:20px; display:inline-block; font-size:0.8rem; font-weight:700; margin:3px;" onclick="aplicarPresetDescuento('${d.nombre}', ${d.monto})">% ${d.nombre}</span>`;
-                listConfig.innerHTML += `<li class="list-group-item bg-dark text-light d-flex justify-content-between p-2 small"><span>${d.nombre} - -$${d.monto}</span><button class="btn btn-sm btn-outline-danger p-0 px-2" onclick="borrarPresetDescuento(${idx})">×</button></li>`;
+                const safeNombre = d.nombre.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                container.innerHTML += `<span class="promo-pill" onclick="aplicarPresetDescuento('${safeNombre}', ${d.monto})">% ${d.nombre}</span>`;
+                listConfig.innerHTML += `
+                    <li class="list-group-item bg-dark text-light p-2 small">
+                        <div class="row g-1 align-items-center">
+                            <div class="col-6">
+                                <input type="text" id="disc_edit_name_${idx}" class="form-control form-control-sm" value="${d.nombre.replace(/"/g, '&quot;')}">
+                            </div>
+                            <div class="col-3">
+                                <input type="number" id="disc_edit_val_${idx}" class="form-control form-control-sm" value="${d.monto}">
+                            </div>
+                            <div class="col-3 d-flex gap-1">
+                                <button class="btn btn-sm btn-brand px-2 py-1" onclick="editarPresetDescuento(${idx})" title="Guardar cambio">✓</button>
+                                <button class="btn btn-sm btn-outline-danger px-2 py-1" onclick="borrarPresetDescuento(${idx})" title="Eliminar">×</button>
+                            </div>
+                        </div>
+                    </li>
+                `;
             });
         }
 
@@ -931,13 +2703,41 @@
         }
 
         function agregarPresetDescuento() {
-            const n = document.getElementById('new_disc_name').value;
+            const n = document.getElementById('new_disc_name').value.trim();
             const m = parseFloat(document.getElementById('new_disc_val').value);
-            if(n && m) { presetsDescuentos.push({nombre: n, monto: m}); saveData(); renderPresetsDescuentos(); }
+            if (n && !isNaN(m)) {
+                presetsDescuentos.push({ nombre: n, monto: m });
+                document.getElementById('new_disc_name').value = '';
+                document.getElementById('new_disc_val').value = '';
+                saveData();
+                renderPresetsDescuentos();
+            } else {
+                alert("Ingresá un nombre y un monto válido para el descuento.");
+            }
         }
 
-        function borrarPresetDescuento(idx) { presetsDescuentos.splice(idx,1); saveData(); renderPresetsDescuentos(); }
+        function editarPresetDescuento(idx) {
+            const nuevoNombre = document.getElementById(`disc_edit_name_${idx}`).value.trim();
+            const nuevoMonto = parseFloat(document.getElementById(`disc_edit_val_${idx}`).value);
+            if (nuevoNombre && !isNaN(nuevoMonto)) {
+                presetsDescuentos[idx] = { nombre: nuevoNombre, monto: nuevoMonto };
+                saveData();
+                renderPresetsDescuentos();
+                alert(`¡Descuento "${nuevoNombre}" actualizado!`);
+            } else {
+                alert("Verificá que el nombre y el monto sean válidos.");
+            }
+        }
 
+        function borrarPresetDescuento(idx) {
+            presetsDescuentos.splice(idx, 1);
+            saveData();
+            renderPresetsDescuentos();
+        }
+
+        // =========================================================================
+        // CONSTRUCCIÓN DE COMPROBANTE / PRESUPUESTO Y CÁLCULO EN VIVO
+        // =========================================================================
         function construirTextoComprobante() {
             const tipoDoc = document.getElementById('p_tipo_doc').value;
             const cliente = document.getElementById('p_cliente').value || 'Cliente';
@@ -965,7 +2765,7 @@
             const resta = Math.max(0, total - adelanto);
 
             let txt = "";
-            if(tipoDoc === "presupuesto") {
+            if (tipoDoc === "presupuesto") {
                 txt += `📋 PRESUPUESTO ESTIMADO DE SERVICIO\n`;
                 txt += `🔧 ${configTaller.nombre.toUpperCase()}\n`;
                 txt += `──────────────────────────────\n`;
@@ -992,8 +2792,8 @@
                 const cant = parseInt(r.querySelector('.r-cant').value) || 1;
                 const pUnit = parseFloat(r.querySelector('.r-precio').value) || 0;
                 const subTotalItem = cant * pUnit;
-                if(n) { 
-                    if(cant > 1) {
+                if (n) { 
+                    if (cant > 1) {
                         txt += `• ${n} (x${cant}): $${subTotalItem.toLocaleString()} ($${pUnit.toLocaleString()} c/u)\n`;
                     } else {
                         txt += `• ${n}: $${subTotalItem.toLocaleString()}\n`;
@@ -1001,7 +2801,7 @@
                     hasR = true; 
                 }
             });
-            if(!hasR) txt += `• Sin repuestos adicionales\n`;
+            if (!hasR) txt += `• Sin repuestos adicionales\n`;
             txt += `\n👉 Subtotal Repuestos: $${subRepuestos.toLocaleString()}\n\n`;
 
             txt += `🛠️ DETALLE DE MANO DE OBRA\n`;
@@ -1011,8 +2811,8 @@
                 const cant = parseInt(s.querySelector('.s-cant').value) || 1;
                 const pUnit = parseFloat(s.querySelector('.s-precio').value) || 0;
                 const subTotalItem = cant * pUnit;
-                if(n) { 
-                    if(cant > 1) {
+                if (n) { 
+                    if (cant > 1) {
                         txt += `• ${n} (x${cant}): $${subTotalItem.toLocaleString()} ($${pUnit.toLocaleString()} c/u)\n`;
                     } else {
                         txt += `• ${n}: $${subTotalItem.toLocaleString()}\n`;
@@ -1020,33 +2820,33 @@
                     hasS = true; 
                 }
             });
-            if(!hasS) txt += `• Servicio general\n`;
+            if (!hasS) txt += `• Servicio general\n`;
             txt += `\n👉 Subtotal Mano de Obra: $${subServicios.toLocaleString()}\n`;
 
             txt += `──────────────────────────────\n`;
-            if(descuento > 0) {
+            if (descuento > 0) {
                 const descNom = document.getElementById('p_descuento_nombre').value || 'Descuento';
                 txt += `🏷️ Descuento (${descNom}): -$${descuento.toLocaleString()}\n`;
             }
             txt += `💰 TOTAL SERVICIO: $${total.toLocaleString()}\n`;
 
-            if(adelanto > 0) {
+            if (adelanto > 0) {
                 txt += `💵 Adelanto de pago / Seña: -$${adelanto.toLocaleString()}\n`;
                 txt += `🔻 RESTA SALDO A PAGAR: $${resta.toLocaleString()}\n`;
             }
 
             txt += `──────────────────────────────\n`;
             
-            if(tipoDoc === "comprobante") {
+            if (tipoDoc === "comprobante") {
                 txt += `💳 Medios de pago: Efectivo / Transferencia\n`;
-                if(configTaller.alias) txt += `📌 Alias: ${configTaller.alias}\n\n`;
+                if (configTaller.alias) txt += `📌 Alias: ${configTaller.alias}\n\n`;
                 txt += `¡Gracias por la confianza! Cuidá tu bici. 🚲💨\n`;
                 txt += `──────────────────────────────\n`;
             }
             
             txt += `🔧 ${configTaller.nombre} | ${configTaller.ig}\n`;
-            if(configTaller.direccion) txt += `📍 ${configTaller.direccion}\n`;
-            if(configTaller.telefono) txt += `📲 Consultas: ${configTaller.telefono}`;
+            if (configTaller.direccion) txt += `📍 ${configTaller.direccion}\n`;
+            if (configTaller.telefono) txt += `📲 Consultas: ${configTaller.telefono}`;
 
             return { txt, subServicios, subRepuestos, descuento, adelanto, total, resta, cliente, bici, fecha };
         }
@@ -1131,8 +2931,8 @@
             txt += `Se sugiere realizar estos arreglos antes de rodar para evitar daños o desgastes mayores.\n`;
             txt += `──────────────────────────────\n`;
             txt += `🔧 ${configTaller.nombre} | ${configTaller.ig}\n`;
-            if(configTaller.direccion) txt += `📍 ${configTaller.direccion}\n`;
-            if(configTaller.telefono) txt += `📲 Turnos y Consultas: ${configTaller.telefono}`;
+            if (configTaller.direccion) txt += `📍 ${configTaller.direccion}\n`;
+            if (configTaller.telefono) txt += `📲 Turnos y Consultas: ${configTaller.telefono}`;
 
             document.getElementById('diagPreviewBox').innerText = txt;
             return { txt, cliente, bici, hallazgos, fecha };
@@ -1179,14 +2979,14 @@
         function renderHistorialClientes() {
             const container = document.getElementById('historialClientesContainer');
             const searchInput = document.getElementById('searchClientHistory');
-            if(!container || !searchInput) return;
+            if (!container || !searchInput) return;
             const search = searchInput.value.toLowerCase();
             container.innerHTML = '';
 
             let clientesMap = {};
             historialComprobantes.forEach(h => {
                 let nombreCliente = h.cliente ? h.cliente.trim() : 'Sin Nombre';
-                if(!clientesMap[nombreCliente]) {
+                if (!clientesMap[nombreCliente]) {
                     clientesMap[nombreCliente] = [];
                 }
                 clientesMap[nombreCliente].push(h);
@@ -1194,7 +2994,7 @@
 
             const clientesKeys = Object.keys(clientesMap).filter(c => c.toLowerCase().includes(search));
 
-            if(clientesKeys.length === 0) {
+            if (clientesKeys.length === 0) {
                 container.innerHTML = `<p class="text-muted small text-center mt-3">No hay clientes en el historial.</p>`;
                 return;
             }
@@ -1203,12 +3003,12 @@
                 const trabajos = clientesMap[cliente];
                 container.innerHTML += `
                     <div class="card bg-dark border-secondary mb-2" onclick="abrirHistorialCliente('${cliente.replace(/'/g, "\\'")}')" style="cursor:pointer;">
-                        <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                        <div class="card-body p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <strong style="color:var(--brand-yellow);"><i class="fas fa-user me-2"></i>${cliente}</strong>
+                                <strong class="text-orange"><i class="fas fa-user me-1"></i>${cliente}</strong>
                                 <small class="text-muted d-block">${trabajos.length} registro(s) en total</small>
                             </div>
-                            <span class="badge" style="background:#222; color:var(--brand-yellow);">Ver Historial <i class="fas fa-chevron-right ms-1"></i></span>
+                            <span class="badge" style="background:#1c1c24; color:var(--brand-orange); border:1px solid var(--brand-orange);">Ver Historial <i class="fas fa-chevron-right ms-1"></i></span>
                         </div>
                     </div>
                 `;
@@ -1217,22 +3017,26 @@
 
         function abrirHistorialCliente(clienteNombre) {
             clienteActualAbierto = clienteNombre;
-            document.getElementById('modalClienteTitle').innerHTML = `<i class="fas fa-user-circle me-2" style="color:var(--brand-yellow);"></i>Historial de: ${clienteNombre}`;
+            document.getElementById('modalClienteTitle').innerHTML = `<i class="fas fa-user-circle me-1 text-orange"></i>Historial de: ${clienteNombre}`;
             const container = document.getElementById('clienteComprobantesList');
             container.innerHTML = '';
 
             const trabajosCliente = historialComprobantes.filter(h => (h.cliente ? h.cliente.trim() : 'Sin Nombre') === clienteNombre);
 
-            if(trabajosCliente.length === 0) {
+            if (trabajosCliente.length === 0) {
                 container.innerHTML = `<p class="text-muted small text-center">No hay registros para este cliente.</p>`;
                 return;
             }
 
             trabajosCliente.forEach(h => {
                 const esDiag = h.tipoRegistro === 'diagnostico';
-                const badgeTipo = esDiag ? `<span class="badge bg-secondary mb-1" style="font-size:0.65rem;">Diagnóstico Técnico</span>` : `<span class="badge mb-1" style="background:#222; color:var(--brand-yellow); font-size:0.65rem;">Comprobante / Presupuesto</span>`;
-                const infoExtra = esDiag ? `📅 ${h.fecha}` : `📅 ${h.fecha} | Total: <span style="color:var(--brand-yellow);">$${h.total.toLocaleString()}</span>`;
-                const botonEditar = esDiag ? `<button class="btn btn-sm btn-brand-blue p-1 px-2" onclick="reEditarDiagnosticoDesdeHistorial(${h.id})" style="background:var(--brand-blue); border:none;" title="Re-editar diagnóstico"><i class="fas fa-pen"></i></button>` : `<button class="btn btn-sm btn-brand-blue p-1 px-2" onclick="reEditarDesdeHistorial(${h.id})" style="background:var(--brand-blue); border:none;" title="Re-editar"><i class="fas fa-pen"></i></button>`;
+                const badgeTipo = esDiag
+                    ? `<span class="badge mb-1" style="background:var(--brand-purple-bg); color:var(--brand-purple-bright); border:1px solid var(--brand-purple); font-size:0.65rem;">Diagnóstico Técnico</span>`
+                    : `<span class="badge mb-1" style="background:rgba(255,152,0,0.14); color:var(--brand-orange); border:1px solid var(--brand-orange); font-size:0.65rem;">Comprobante / Presupuesto</span>`;
+                const infoExtra = esDiag ? `📅 ${h.fecha}` : `📅 ${h.fecha} | Total: <span class="text-orange">$${h.total.toLocaleString()}</span>`;
+                const botonEditar = esDiag
+                    ? `<button class="btn btn-sm btn-brand-purple p-1 px-2" onclick="reEditarDiagnosticoDesdeHistorial(${h.id})" title="Re-editar diagnóstico"><i class="fas fa-pen"></i></button>`
+                    : `<button class="btn btn-sm btn-brand-purple p-1 px-2" onclick="reEditarDesdeHistorial(${h.id})" title="Re-editar"><i class="fas fa-pen"></i></button>`;
 
                 container.innerHTML += `
                     <div class="card bg-black border-secondary mb-2">
@@ -1256,38 +3060,38 @@
         }
 
         function eliminarComprobanteHistorial(id) {
-            if(confirm("¿Seguro querés eliminar este registro del historial?")) {
+            if (confirm("¿Seguro querés eliminar este registro del historial?")) {
                 historialComprobantes = historialComprobantes.filter(h => h.id !== id);
                 saveData();
                 renderHistorialClientes();
                 
                 const restantes = historialComprobantes.filter(h => (h.cliente ? h.cliente.trim() : 'Sin Nombre') === clienteActualAbierto);
-                if(restantes.length > 0) {
+                if (restantes.length > 0) {
                     abrirHistorialCliente(clienteActualAbierto);
                 } else {
                     const modalEl = document.getElementById('clienteHistorialModal');
                     const modalObj = bootstrap.Modal.getInstance(modalEl);
-                    if(modalObj) modalObj.hide();
+                    if (modalObj) modalObj.hide();
                 }
             }
         }
 
         function verComprobanteModalText(id) {
             const item = historialComprobantes.find(h => h.id === id);
-            if(!item) return;
+            if (!item) return;
             itemComprobanteSeleccionado = item;
             document.getElementById('comprobanteTextoView').innerText = item.texto;
             
             const btnContainer = document.getElementById('modalActionButtons');
-            if(item.tipoRegistro === 'diagnostico') {
+            if (item.tipoRegistro === 'diagnostico') {
                 btnContainer.innerHTML = `
                     <button class="btn btn-sm btn-brand py-2 fw-bold" onclick="enviarComprobanteDesdeModal()"><i class="fab fa-whatsapp me-1"></i> Enviar por WhatsApp</button>
-                    <button class="btn btn-sm btn-brand-blue py-2 fw-bold" onclick="reEditarDiagnosticoModal()" style="background:var(--brand-blue); border:none;"><i class="fas fa-pen-to-square me-1"></i> ✏️ Re-editar en Diagnóstico</button>
+                    <button class="btn btn-sm btn-brand-purple py-2 fw-bold" onclick="reEditarDiagnosticoModal()"><i class="fas fa-pen-to-square me-1"></i> ✏️ Re-editar en Diagnóstico</button>
                 `;
             } else {
                 btnContainer.innerHTML = `
                     <button class="btn btn-sm btn-brand py-2 fw-bold" onclick="enviarComprobanteDesdeModal()"><i class="fab fa-whatsapp me-1"></i> Enviar por WhatsApp</button>
-                    <button class="btn btn-sm btn-brand-blue py-2 fw-bold" onclick="reEditarComprobanteModal()" style="background:var(--brand-blue); border:none;"><i class="fas fa-pen-to-square me-1"></i> ✏️ Re-editar en Caja / Doc</button>
+                    <button class="btn btn-sm btn-brand-purple py-2 fw-bold" onclick="reEditarComprobanteModal()"><i class="fas fa-pen-to-square me-1"></i> ✏️ Re-editar en Caja / Doc</button>
                 `;
             }
 
@@ -1295,63 +3099,51 @@
         }
 
         function enviarComprobanteDesdeModal() {
-            if(!itemComprobanteSeleccionado) return;
+            if (!itemComprobanteSeleccionado) return;
             const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(itemComprobanteSeleccionado.texto)}`;
             window.open(url, '_blank');
         }
 
         function reEditarComprobanteModal() {
-            if(!itemComprobanteSeleccionado) return;
+            if (!itemComprobanteSeleccionado) return;
             cargarDatosEnPantallaPrincipal(itemComprobanteSeleccionado);
-            
             bootstrap.Modal.getInstance(document.getElementById('comprobanteModal')).hide();
-            const clienteModalEl = document.getElementById('clienteHistorialModal');
-            const clienteModalObj = bootstrap.Modal.getInstance(clienteModalEl);
-            if(clienteModalObj) clienteModalObj.hide();
-
+            const clienteModalObj = bootstrap.Modal.getInstance(document.getElementById('clienteHistorialModal'));
+            if (clienteModalObj) clienteModalObj.hide();
             document.getElementById('presupuesto-tab').click();
         }
 
         function reEditarDesdeHistorial(id) {
             const item = historialComprobantes.find(h => h.id === id);
-            if(!item) return;
+            if (!item) return;
             cargarDatosEnPantallaPrincipal(item);
-
-            const clienteModalEl = document.getElementById('clienteHistorialModal');
-            const clienteModalObj = bootstrap.Modal.getInstance(clienteModalEl);
-            if(clienteModalObj) clienteModalObj.hide();
-
+            const clienteModalObj = bootstrap.Modal.getInstance(document.getElementById('clienteHistorialModal'));
+            if (clienteModalObj) clienteModalObj.hide();
             document.getElementById('presupuesto-tab').click();
         }
 
         function reEditarDiagnosticoModal() {
-            if(!itemComprobanteSeleccionado) return;
+            if (!itemComprobanteSeleccionado) return;
             cargarDatosEnDiagnostico(itemComprobanteSeleccionado);
-
             bootstrap.Modal.getInstance(document.getElementById('comprobanteModal')).hide();
-            const clienteModalEl = document.getElementById('clienteHistorialModal');
-            const clienteModalObj = bootstrap.Modal.getInstance(clienteModalEl);
-            if(clienteModalObj) clienteModalObj.hide();
-
-            document.getElementById('diag-tab-tab') || document.getElementById('diag-tab').click();
+            const clienteModalObj = bootstrap.Modal.getInstance(document.getElementById('clienteHistorialModal'));
+            if (clienteModalObj) clienteModalObj.hide();
+            document.getElementById('diag-tab').click();
         }
 
         function reEditarDiagnosticoDesdeHistorial(id) {
             const item = historialComprobantes.find(h => h.id === id);
-            if(!item) return;
+            if (!item) return;
             cargarDatosEnDiagnostico(item);
-
-            const clienteModalEl = document.getElementById('clienteHistorialModal');
-            const clienteModalObj = bootstrap.Modal.getInstance(clienteModalEl);
-            if(clienteModalObj) clienteModalObj.hide();
-
+            const clienteModalObj = bootstrap.Modal.getInstance(document.getElementById('clienteHistorialModal'));
+            if (clienteModalObj) clienteModalObj.hide();
             document.getElementById('diag-tab').click();
         }
 
         function cargarDatosEnPantallaPrincipal(item) {
             document.getElementById('p_cliente').value = item.cliente || '';
             document.getElementById('p_bici').value = item.bici || '';
-            if(item.tipoDoc) document.getElementById('p_tipo_doc').value = item.tipoDoc;
+            if (item.tipoDoc) document.getElementById('p_tipo_doc').value = item.tipoDoc;
             document.getElementById('p_descuento_nombre').value = item.descuentoNombre || '';
             document.getElementById('p_descuento_monto').value = item.descuentoMonto || '';
             document.getElementById('p_adelanto_monto').value = item.adelantoMonto || '';
@@ -1359,13 +3151,13 @@
             document.getElementById('serviciosList').innerHTML = '';
             document.getElementById('repuestosList').innerHTML = '';
 
-            if(item.itemsServicios && item.itemsServicios.length > 0) {
+            if (item.itemsServicios && item.itemsServicios.length > 0) {
                 item.itemsServicios.forEach(s => {
                     addServicioRow(s.nombre, s.precio, s.cant);
                 });
             }
 
-            if(item.itemsRepuestos && item.itemsRepuestos.length > 0) {
+            if (item.itemsRepuestos && item.itemsRepuestos.length > 0) {
                 item.itemsRepuestos.forEach(r => {
                     addRepuestoRow(r.nombre, r.precio, r.cant);
                 });
@@ -1380,6 +3172,758 @@
             document.getElementById('d_hallazgos').value = item.hallazgos || '';
             generarDiagnosticoTexto();
         }
+
+        // =========================================================================
+        // MÓDULO CALCULADORA DE PRESIÓN DE CUBIERTAS (PSI)
+        // =========================================================================
+        (function () {
+            'use strict';
+
+            var TIRES = {
+                paseo_26_2125: { code: '26 x 2.125"', name: '26 x 2.125" (Playera)',    mm: 54, min: 30, max: 45, base70: 35, tread: 'surcos',  narrow: false },
+                paseo_26_195:  { code: '26 x 1.95"',  name: '26 x 1.95" (Paseo)',       mm: 50, min: 35, max: 55, base70: 40, tread: 'surcos',  narrow: false },
+                paseo_28_15:   { code: '28 x 1 1/2',  name: '28 x 1 1/2 (Inglesa)',     mm: 40, min: 40, max: 65, base70: 48, tread: 'surcos',  narrow: false },
+
+                mtb_29_225:    { code: '29 x 2.25"',  name: '29 x 2.25" (MTB ancha)',   mm: 57, min: 25, max: 45, base70: 28, tread: 'grandes', narrow: false },
+                mtb_29_210:    { code: '29 x 2.10"',  name: '29 x 2.10" (MTB)',         mm: 53, min: 28, max: 50, base70: 31, tread: 'grandes', narrow: false },
+                mtb_275_210:   { code: '27.5 x 2.10"',name: '27.5 x 2.10" (MTB)',       mm: 53, min: 28, max: 50, base70: 32, tread: 'grandes', narrow: false },
+                mtb_26_210:    { code: '26 x 2.10"',  name: '26 x 2.10" (MTB)',         mm: 53, min: 30, max: 50, base70: 34, tread: 'grandes', narrow: false },
+                mtb_26_195:    { code: '26 x 1.95"',  name: '26 x 1.95" (MTB mixta)',   mm: 50, min: 35, max: 55, base70: 38, tread: 'grandes', narrow: false },
+
+                gravel_700_45: { code: '700 x 45c',   name: '700 x 45c (Gravel ancha)', mm: 45, min: 35, max: 65, base70: 42, tread: 'finos',   narrow: false },
+                gravel_700_40: { code: '700 x 40c',   name: '700 x 40c (Gravel)',       mm: 40, min: 40, max: 70, base70: 47, tread: 'finos',   narrow: false },
+                gravel_700_38: { code: '700 x 38c',   name: '700 x 38c (Híbrida)',      mm: 38, min: 45, max: 75, base70: 50, tread: 'finos',   narrow: false },
+                gravel_700_35: { code: '700 x 35c',   name: '700 x 35c (Urbana)',       mm: 35, min: 50, max: 75, base70: 55, tread: 'finos',   narrow: false },
+                gravel_700_32: { code: '700 x 32c',   name: '700 x 32c (Endurance)',    mm: 32, min: 55, max: 85, base70: 63, tread: 'finos',   narrow: false },
+
+                ruta_700_28:   { code: '700 x 28c',   name: '700 x 28c (Ruta / Fija)',  mm: 28, min: 70, max: 100,base70: 78, tread: 'lisa',    narrow: true },
+                ruta_700_25:   { code: '700 x 25c',   name: '700 x 25c (Ruta / Fija)',  mm: 25, min: 80, max: 115,base70: 89, tread: 'lisa',    narrow: true },
+                ruta_700_23:   { code: '700 x 23c',   name: '700 x 23c (Ruta fina)',    mm: 23, min: 85, max: 120,base70: 97, tread: 'lisa',    narrow: true }
+            };
+
+            var TREAD_DATA = {
+                lisa: {
+                    label: 'Lisa (sin tacos)',
+                    knobTxt: 'Taco: 0 mm (lisa)',
+                    seco: 'Máxima superficie de goma en el asfalto: frena corto y rueda muy liviana.',
+                    mojado: 'Buen agarre en pavimento limpio; precaución sobre pintura vial o barro.',
+                    tierra: 'Poca tracción en tierra suelta o ripio; pensada para calle lisa.'
+                },
+                surcos: {
+                    label: 'Surcos de calle',
+                    knobTxt: 'Taco: 0.5 mm (surcos)',
+                    seco: 'Rodar suave y silencioso, ideal para pasear o moverse por la ciudad.',
+                    mojado: 'Los canales evacúan el agua de los charcos para evitar patinadas al frenar.',
+                    tierra: 'Se banca veredas rotas o tierra firme gracias a su balón ancho.'
+                },
+                finos: {
+                    label: 'Tacos finos / chicos',
+                    knobTxt: 'Taco: 2.0 mm (bajos)',
+                    seco: 'Los micro-tacos juntos no vibran ni frenan la bici en el asfalto.',
+                    mojado: 'Muerden bien el pavimento húmedo, adoquines y juntas de cemento.',
+                    tierra: 'Excelente equilibrio para ripio, tierra firme y calles con pozos.'
+                },
+                grandes: {
+                    label: 'Tacos grandes',
+                    knobTxt: 'Taco: 4.5 mm (altos)',
+                    seco: 'Apoyan sobre la punta de los tacos; clave no inflarlas de más para no rebotar.',
+                    mojado: 'En asfalto mojado conviene llevar la presión justa para que los tacos flexen.',
+                    tierra: 'Máximo agarre en barro, arena, tierra suelta y senderos poceados.'
+                }
+            };
+
+            var state = {
+                weight: 70,
+                cargo: 0,
+                tireKey: 'mtb_29_210',
+                tread: 'grandes',
+                minPsi: 28,
+                maxPsi: 50,
+                separate: false,
+                fMin: 28,
+                fMax: 50,
+                rMin: 28,
+                rMax: 50,
+                fOffset: 0,
+                rOffset: 0,
+                usage: 'ciudad',
+                shift: 'variable',
+                loc: 'espalda',
+                frame: 'delantera',
+                sim: 'ideal',
+                treadSwitchedTire: false
+            };
+
+            function clamp(val, min, max) {
+                return Math.max(min, Math.min(max, val));
+            }
+
+            function $(id) {
+                return document.getElementById(id);
+            }
+
+            function setCargo(newCargo) {
+                state.cargo = clamp(Number(newCargo) || 0, 0, 20);
+                $('cargoSlider').value = state.cargo;
+                state.fOffset = 0;
+                state.rOffset = 0;
+            }
+
+            function syncAllLimitsToTire(tire) {
+                state.minPsi = tire.min;
+                state.maxPsi = tire.max;
+                state.fMin = tire.min;
+                state.fMax = tire.max;
+                state.rMin = tire.min;
+                state.rMax = tire.max;
+                $('minPsiInput').value = tire.min;
+                $('maxPsiInput').value = tire.max;
+                $('fMinInput').value = tire.min;
+                $('fMaxInput').value = tire.max;
+                $('rMinInput').value = tire.min;
+                $('rMaxInput').value = tire.max;
+            }
+
+            function calculate() {
+                var tire = TIRES[state.tireKey] || TIRES.mtb_29_210;
+                var isDelivery = state.usage === 'reparto';
+
+                var effectiveCargo = state.cargo;
+                var antiPinchRear = 0;
+
+                if (isDelivery) {
+                    if (state.shift === 'variable') {
+                        effectiveCargo = state.cargo * 0.65;
+                        antiPinchRear = state.cargo > 0 ? Math.max(1, Math.round(state.cargo * 0.14)) : 1;
+                    } else {
+                        effectiveCargo = state.cargo;
+                        antiPinchRear = state.cargo >= 10 ? 1 : 0;
+                    }
+                }
+
+                var rearShare = 0.62;
+                var frontShare = 0.38;
+                if (isDelivery) {
+                    if (state.loc === 'caja') {
+                        rearShare = 0.88;
+                        frontShare = 0.12;
+                    } else {
+                        rearShare = 0.75;
+                        frontShare = 0.25;
+                    }
+                }
+
+                var peakRearExtra = state.cargo * rearShare;
+                var peakFrontExtra = state.cargo * frontShare;
+                var effRearExtra = effectiveCargo * rearShare;
+                var effFrontExtra = effectiveCargo * frontShare;
+                var totalPeakKg = state.weight + state.cargo;
+
+                var refRearKg = 70 * 0.58;
+                var refFrontKg = 70 * 0.42;
+
+                var curRearKg = state.weight * 0.58 + effRearExtra;
+                var curFrontKg = state.weight * 0.42 + effFrontExtra;
+
+                var rearFactor = Math.pow(curRearKg / refRearKg, 0.72);
+                var frontFactor = Math.pow(curFrontKg / refFrontKg, 0.72);
+
+                var usageMult = 1.0;
+                if (state.usage === 'ruta') usageMult = 1.07;
+                else if (state.usage === 'tierra') usageMult = 0.89;
+                else if (state.usage === 'reparto') usageMult = 1.02;
+
+                var treadMult = 1.0;
+                if (state.tread === 'lisa') treadMult = 1.03;
+                else if (state.tread === 'grandes') treadMult = 0.97;
+
+                var frontFrameMult = 1.0;
+                var rearFrameMult = 1.0;
+                if (state.frame === 'rigida') {
+                    frontFrameMult = 0.96;
+                    rearFrameMult = 0.98;
+                } else if (state.frame === 'doble') {
+                    frontFrameMult = 1.02;
+                    rearFrameMult = 1.03;
+                }
+
+                var rawFront = Math.round(tire.base70 * 0.94 * frontFactor * usageMult * treadMult * frontFrameMult);
+                var rawRear = Math.max(
+                    rawFront + 3,
+                    Math.round(tire.base70 * 1.04 * rearFactor * usageMult * treadMult * rearFrameMult) + antiPinchRear
+                );
+
+                var fMin = state.separate ? (Number(state.fMin) || 15) : (Number(state.minPsi) || 15);
+                var fMax = state.separate ? (Number(state.fMax) || 100) : (Number(state.maxPsi) || 100);
+                var rMin = state.separate ? (Number(state.rMin) || 15) : (Number(state.minPsi) || 15);
+                var rMax = state.separate ? (Number(state.rMax) || 100) : (Number(state.maxPsi) || 100);
+
+                var badRange = (fMin >= fMax) || (rMin >= rMax);
+                if (fMin >= fMax) fMax = fMin + 10;
+                if (rMin >= rMax) rMax = rMin + 10;
+
+                var baseFront = clamp(rawFront, fMin, fMax);
+                var baseRear = clamp(rawRear, rMin, rMax);
+
+                if (!state.separate && (baseRear - baseFront < 3) && (baseRear - 3 >= fMin)) {
+                    baseFront = baseRear - 3;
+                }
+
+                var frontPsi = clamp(baseFront + state.fOffset, fMin, fMax);
+                var rearPsi = clamp(baseRear + state.rOffset, rMin, rMax);
+
+                state.fOffset = frontPsi - baseFront;
+                state.rOffset = rearPsi - baseRear;
+
+                return {
+                    tire: tire,
+                    isDelivery: isDelivery,
+                    totalPeakKg: totalPeakKg,
+                    rearShare: rearShare,
+                    frontShare: frontShare,
+                    peakRearExtra: peakRearExtra,
+                    peakFrontExtra: peakFrontExtra,
+                    effRearExtra: effRearExtra,
+                    effFrontExtra: effFrontExtra,
+                    rawFront: rawFront,
+                    rawRear: rawRear,
+                    frontPsi: frontPsi,
+                    rearPsi: rearPsi,
+                    fMin: fMin,
+                    fMax: fMax,
+                    rMin: rMin,
+                    rMax: rMax,
+                    badRange: badRange,
+                    hitMax: rawFront > fMax || rawRear > rMax,
+                    hitMin: rawFront < fMin || rawRear < rMin
+                };
+            }
+
+            function renderComparator(tire) {
+                var tInfo = TREAD_DATA[state.tread] || TREAD_DATA.grandes;
+                $('compDimsBadge').textContent = tire.mm + ' mm · ' + tInfo.knobTxt;
+
+                var wPx = clamp(Math.round(tire.mm * 1.15), 26, 68);
+                var xLeft = Math.round(90 - wPx / 2);
+                var frontHtml = '';
+                frontHtml += '<line x1="' + xLeft + '" y1="27" x2="' + (xLeft + wPx) + '" y2="27" stroke="#B37DFF" stroke-width="1.5" />';
+                frontHtml += '<line x1="' + xLeft + '" y1="24" x2="' + xLeft + '" y2="30" stroke="#B37DFF" stroke-width="1.5" />';
+                frontHtml += '<line x1="' + (xLeft + wPx) + '" y1="24" x2="' + (xLeft + wPx) + '" y2="30" stroke="#B37DFF" stroke-width="1.5" />';
+                frontHtml += '<text x="90" y="24" text-anchor="middle" fill="#B37DFF" font-size="9" font-weight="900">' + tire.mm + ' mm</text>';
+                frontHtml += '<rect x="' + xLeft + '" y="34" width="' + wPx + '" height="72" rx="10" fill="#181820" stroke="#6b7280" stroke-width="2" />';
+
+                if (state.tread === 'lisa') {
+                    frontHtml += '<line x1="90" y1="38" x2="90" y2="102" stroke="#3f3f4e" stroke-width="1.5" stroke-dasharray="4 4" />';
+                } else if (state.tread === 'surcos') {
+                    for (var sy = 44; sy <= 94; sy += 16) {
+                        frontHtml += '<path d="M ' + (xLeft + 6) + ' ' + sy + ' L 90 ' + (sy + 7) + ' L ' + (xLeft + wPx - 6) + ' ' + sy + '" stroke="#9ca3af" stroke-width="2" fill="none" stroke-linecap="round" />';
+                    }
+                } else if (state.tread === 'finos') {
+                    for (var fy = 40; fy <= 98; fy += 11) {
+                        frontHtml += '<rect x="' + (xLeft - 2) + '" y="' + fy + '" width="4" height="5" rx="1" fill="#d1d5db" />';
+                        frontHtml += '<rect x="' + (xLeft + wPx - 2) + '" y="' + fy + '" width="4" height="5" rx="1" fill="#d1d5db" />';
+                        frontHtml += '<rect x="88" y="' + (fy + 3) + '" width="4" height="4" rx="1" fill="#9ca3af" />';
+                    }
+                } else {
+                    for (var gy = 40; gy <= 94; gy += 17) {
+                        frontHtml += '<rect x="' + (xLeft - 4) + '" y="' + gy + '" width="7" height="8" rx="1.5" fill="#f3f4f6" />';
+                        frontHtml += '<rect x="' + (xLeft + wPx - 3) + '" y="' + gy + '" width="7" height="8" rx="1.5" fill="#f3f4f6" />';
+                        frontHtml += '<rect x="' + (90 - 9) + '" y="' + (gy + 5) + '" width="7" height="6" rx="1" fill="#d1d5db" />';
+                        frontHtml += '<rect x="' + (90 + 2) + '" y="' + (gy + 5) + '" width="7" height="6" rx="1" fill="#d1d5db" />';
+                    }
+                }
+                $('compFrontSvg').innerHTML = frontHtml;
+
+                var sideHtml = '';
+                sideHtml += '<text x="270" y="28" text-anchor="middle" fill="#FF9800" font-size="9" font-weight="900">' + tInfo.knobTxt + '</text>';
+                sideHtml += '<path d="M 218 96 Q 270 52 322 96" fill="none" stroke="#2e2e3a" stroke-width="14" stroke-linecap="round" />';
+                sideHtml += '<path d="M 218 96 Q 270 52 322 96" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" />';
+
+                if (state.tread === 'finos') {
+                    var ptsF = [[230, 74], [244, 64], [260, 58], [278, 58], [294, 64], [308, 74]];
+                    for (var i = 0; i < ptsF.length; i++) {
+                        sideHtml += '<rect x="' + (ptsF[i][0] - 3) + '" y="' + (ptsF[i][1] - 4) + '" width="6" height="4" rx="1" fill="#B37DFF" />';
+                    }
+                } else if (state.tread === 'grandes') {
+                    var ptsG = [[227, 73], [245, 60], [268, 54], [291, 60], [311, 73]];
+                    for (var j = 0; j < ptsG.length; j++) {
+                        sideHtml += '<rect x="' + (ptsG[j][0] - 5) + '" y="' + (ptsG[j][1] - 8) + '" width="10" height="8" rx="1.5" fill="#FF9800" />';
+                    }
+                } else if (state.tread === 'surcos') {
+                    sideHtml += '<path d="M 224 85 Q 270 46 316 85" fill="none" stroke="#B37DFF" stroke-width="1.6" stroke-dasharray="5 4" />';
+                }
+                $('compSideSvg').innerHTML = sideHtml;
+
+                $('behaviorBox').innerHTML =
+                    '<div class="behavior-item">☀️ <strong>Asfalto seco:</strong> ' + tInfo.seco + '</div>' +
+                    '<div class="behavior-item">🌧️ <strong>Calle mojada:</strong> ' + tInfo.mojado + '</div>' +
+                    '<div class="behavior-item">🪨 <strong>Tierra / Pozos:</strong> ' + tInfo.tierra + '</div>';
+            }
+
+            function renderSim(calc) {
+                var mode = state.sim;
+                var tireEl = $('simTire');
+                var tubeEl = $('simTube');
+                var tubeTxt = $('simTubeTxt');
+                var pinchEl = $('simPinch');
+                var bounceEl = $('simBounce');
+                var contactEl = $('simContact');
+                var streetEl = $('simStreet');
+                var capEl = $('simCaption');
+
+                if (mode === 'low') {
+                    tireEl.setAttribute('d', 'M 154 47 C 98 68, 96 116, 130 121 L 230 121 C 264 116, 262 68, 206 47 Z');
+                    tireEl.setAttribute('stroke', '#ef4444');
+                    tubeEl.setAttribute('d', 'M 158 51 C 110 70, 108 112, 138 116 L 222 116 C 252 112, 250 70, 202 51 Z');
+                    tubeEl.setAttribute('stroke', '#ef4444');
+                    tubeTxt.textContent = 'CÁMARA APLASTADA';
+                    tubeTxt.setAttribute('fill', '#fca5a5');
+                    pinchEl.setAttribute('opacity', '1');
+                    bounceEl.setAttribute('opacity', '0');
+                    contactEl.setAttribute('x1', '128');
+                    contactEl.setAttribute('x2', '232');
+                    contactEl.setAttribute('stroke', '#ef4444');
+                    streetEl.textContent = 'PELIGRO: EL ARO MUERDE LA CÁMARA EN CADA POZO';
+                    capEl.textContent = 'Muy desinflada: la goma se aplasta y el aro pellizca la cámara (2 agujeritos juntos).';
+                } else if (mode === 'high') {
+                    tireEl.setAttribute('d', 'M 154 47 C 132 62, 132 108, 162 121 L 198 121 C 228 108, 228 62, 206 47 Z');
+                    tireEl.setAttribute('stroke', '#B37DFF');
+                    tubeEl.setAttribute('d', 'M 158 51 C 138 64, 138 104, 165 115 L 195 115 C 222 104, 222 64, 202 51 Z');
+                    tubeEl.setAttribute('stroke', '#B37DFF');
+                    tubeTxt.textContent = 'HECHA UNA PIEDRA';
+                    tubeTxt.setAttribute('fill', '#d8b4fe');
+                    pinchEl.setAttribute('opacity', '0');
+                    bounceEl.setAttribute('opacity', '1');
+                    contactEl.setAttribute('x1', '162');
+                    contactEl.setAttribute('x2', '198');
+                    contactEl.setAttribute('stroke', '#B37DFF');
+                    streetEl.textContent = 'HUELLA CHICA: REBOTA Y PIERDE AGARRE EN CURVAS';
+                    capEl.textContent = 'Muy dura: apoya solo el centro, rebota en el asfalto desparejo y te frena.';
+                } else {
+                    var span = Math.max(1, calc.rMax - calc.rMin);
+                    var ratio = clamp((calc.rearPsi - calc.rMin) / span, 0, 1);
+                    var bulge = Math.round(124 - ratio * 10);
+                    var footL = Math.round(140 + ratio * 10);
+                    var footR = Math.round(220 - ratio * 10);
+                    tireEl.setAttribute('d', 'M 154 47 C ' + bulge + ' 58, ' + bulge + ' 110, ' + footL + ' 121 L ' + footR + ' 121 C ' + (360 - bulge) + ' 110, ' + (360 - bulge) + ' 58, 206 47 Z');
+                    tireEl.setAttribute('stroke', '#FF9800');
+                    tubeEl.setAttribute('d', 'M 158 51 C ' + (bulge + 8) + ' 61, ' + (bulge + 8) + ' 105, ' + (footL + 5) + ' 114 L ' + (footR - 5) + ' 114 C ' + (352 - bulge) + ' 105, ' + (352 - bulge) + ' 61, 202 51 Z');
+                    tubeEl.setAttribute('stroke', '#B37DFF');
+                    tubeTxt.textContent = 'CÁMARA PROTEGIDA';
+                    tubeTxt.setAttribute('fill', '#B37DFF');
+                    pinchEl.setAttribute('opacity', '0');
+                    bounceEl.setAttribute('opacity', '0');
+                    contactEl.setAttribute('x1', String(footL));
+                    contactEl.setAttribute('x2', String(footR));
+                    contactEl.setAttribute('stroke', '#FF9800');
+                    streetEl.textContent = 'HUELLA IDEAL: BUEN AGARRE Y ABSORCIÓN EN POZOS';
+                    capEl.textContent = 'Calibración justa (' + calc.frontPsi + ' / ' + calc.rearPsi + ' PSI): apoya pareja y copia el piso sin morder cámara.';
+                }
+            }
+
+            function updateUI() {
+                var calc = calculate();
+                var tire = calc.tire;
+
+                $('totalKgChip').textContent = 'Total: ' + calc.totalPeakKg + ' kg';
+                $('cargoChip').textContent = state.cargo + ' kg';
+                $('cargoSlider').value = state.cargo;
+
+                document.querySelectorAll('.btn-cargo').forEach(function (b) {
+                    b.classList.toggle('active', Number(b.dataset.cargo) === state.cargo);
+                });
+
+                document.querySelectorAll('.tread-card').forEach(function (c) {
+                    c.classList.toggle('active', c.dataset.tread === state.tread);
+                });
+
+                renderComparator(tire);
+
+                $('resTireChip').textContent = tire.code;
+                $('frontPsiOut').textContent = calc.frontPsi;
+                $('rearPsiOut').textContent = calc.rearPsi;
+
+                $('frontDownBtn').disabled = calc.frontPsi <= calc.fMin;
+                $('frontUpBtn').disabled = calc.frontPsi >= calc.fMax;
+                $('rearDownBtn').disabled = calc.rearPsi <= calc.rMin;
+                $('rearUpBtn').disabled = calc.rearPsi >= calc.rMax;
+
+                $('frontFineLbl').textContent = state.fOffset !== 0
+                    ? 'Ajuste: ' + (state.fOffset > 0 ? '+' : '') + state.fOffset + ' PSI'
+                    : '';
+                $('rearFineLbl').textContent = state.rOffset !== 0
+                    ? 'Ajuste: ' + (state.rOffset > 0 ? '+' : '') + state.rOffset + ' PSI'
+                    : '';
+
+                var fPct = clamp(((calc.frontPsi - calc.fMin) / Math.max(1, calc.fMax - calc.fMin)) * 100, 8, 100);
+                var rPct = clamp(((calc.rearPsi - calc.rMin) / Math.max(1, calc.rMax - calc.rMin)) * 100, 8, 100);
+                $('frontBar').style.width = fPct + '%';
+                $('rearBar').style.width = rPct + '%';
+                $('frontMinLbl').textContent = 'Min ' + calc.fMin;
+                $('frontMaxLbl').textContent = 'Max ' + calc.fMax;
+                $('rearMinLbl').textContent = 'Min ' + calc.rMin;
+                $('rearMaxLbl').textContent = 'Max ' + calc.rMax;
+
+                var alertEl = $('limitAlert');
+                if (calc.badRange) {
+                    alertEl.className = 'alert-box alert-red show';
+                    alertEl.innerHTML = '⚠️ <strong>Revisá los límites:</strong> La Mínima PSI no puede ser igual o mayor que la Máxima PSI.';
+                } else if (calc.hitMax) {
+                    alertEl.className = 'alert-box alert-red show';
+                    alertEl.innerHTML = '⚠️ <strong>Tocó el máximo de la cubierta (' + calc.rMax + ' PSI):</strong> Con ' + calc.totalPeakKg + ' kg totales el cálculo pedía ' + calc.rawFront + '/' + calc.rawRear + ' PSI, pero lo limitamos por seguridad al máximo grabado en tu goma.';
+                } else if (calc.hitMin) {
+                    alertEl.className = 'alert-box alert-amber show';
+                    alertEl.innerHTML = '⚠️ <strong>Tocó el mínimo seguro (' + calc.fMin + ' PSI):</strong> Lo mantenemos en el mínimo de la cubierta para que no muerda la cámara contra el aro.';
+                } else {
+                    alertEl.className = 'alert-box';
+                }
+
+                document.querySelectorAll('.sim-tab').forEach(function (t) {
+                    t.classList.toggle('active', t.dataset.sim === state.sim);
+                });
+                renderSim(calc);
+
+                document.querySelectorAll('.usage-btn').forEach(function (u) {
+                    var active = u.dataset.usage === state.usage;
+                    u.classList.remove('active-orange', 'active-purple');
+                    if (active) {
+                        u.classList.add(state.usage === 'reparto' ? 'active-purple' : 'active-orange');
+                    }
+                });
+
+                var delPanel = $('deliveryPanel');
+                if (calc.isDelivery) {
+                    delPanel.classList.add('open');
+                    var rPctShare = Math.round(calc.rearShare * 100);
+                    var fPctShare = Math.round(calc.frontShare * 100);
+                    var isVarShift = state.shift === 'variable';
+                    var shownRearKg = isVarShift ? calc.effRearExtra : calc.peakRearExtra;
+                    var shownFrontKg = isVarShift ? calc.effFrontExtra : calc.peakFrontExtra;
+                    $('splitModeTitle').textContent = isVarShift
+                        ? 'Kilos extra por rueda (prom. turno):'
+                        : 'Kilos extra por rueda (carga fija):';
+                    $('splitSummaryTxt').textContent = '+' + shownRearKg.toFixed(1) + ' kg atrás / +' + shownFrontKg.toFixed(1) + ' kg adel.';
+                    $('splitRearBar').style.width = rPctShare + '%';
+                    $('splitFrontBar').style.width = fPctShare + '%';
+                    $('splitRearLbl').textContent = 'Atrás: ' + rPctShare + '% (+' + shownRearKg.toFixed(1) + ' kg)';
+                    $('splitFrontLbl').textContent = 'Adelante: ' + fPctShare + '% (+' + shownFrontKg.toFixed(1) + ' kg)';
+                } else {
+                    delPanel.classList.remove('open');
+                }
+
+                document.querySelectorAll('.shift-btn').forEach(function (s) {
+                    s.classList.toggle('active-purple', s.dataset.shift === state.shift);
+                });
+                document.querySelectorAll('.loc-btn').forEach(function (l) {
+                    l.classList.toggle('active-purple', l.dataset.loc === state.loc);
+                });
+                document.querySelectorAll('.frame-btn').forEach(function (f) {
+                    f.classList.toggle('active-orange', f.dataset.frame === state.frame);
+                });
+
+                var diag = 'Para ' + calc.totalPeakKg + ' kg totales con cubierta ' + tire.code + ' (' + TREAD_DATA[state.tread].label.toLowerCase() + '), inflá ' + calc.frontPsi + ' PSI adelante y ' + calc.rearPsi + ' PSI atrás. ';
+                if (state.treadSwitchedTire) {
+                    diag += 'Ajustamos la medida de referencia a ' + tire.code + ' para que coincida con el dibujo elegido. ';
+                }
+                if (calc.isDelivery) {
+                    diag += 'En modo reparto sumamos respaldo atrás para bancar pedidos de hasta ' + state.cargo + ' kg sin pellizcar la cámara en los pozos.';
+                } else if (state.usage === 'tierra') {
+                    diag += 'Bajamos un toque la presión para que la goma copie las piedras y tenga más agarre al doblar.';
+                } else if (state.usage === 'ruta') {
+                    diag += 'Subimos unos PSI para minimizar el rozamiento y rodar más liviano en asfalto parejo.';
+                } else {
+                    diag += 'Esa diferencia de presión te da buen agarre adelante al frenar y firmeza atrás para evitar llantazos.';
+                }
+                $('diagText').textContent = diag;
+            }
+
+            function buildWhatsAppSummary() {
+                var calc = calculate();
+                var shopName = (configTaller && configTaller.nombre) ? configTaller.nombre : 'Taller Biker';
+                var usageMap = {
+                    ciudad: 'Calle / Ciudad',
+                    reparto: 'Trabajo / Reparto (Delivery)',
+                    tierra: 'Tierra / Ripio / Pozos',
+                    ruta: 'Ruta / Asfalto liso'
+                };
+                var lines = [
+                    '🚲 *Presión de Cubiertas (' + shopName + ')*',
+                    '• Delantera: *' + calc.frontPsi + ' PSI*',
+                    '• Trasera: *' + calc.rearPsi + ' PSI*',
+                    '• Cubierta: ' + calc.tire.name + ' — ' + TREAD_DATA[state.tread].label,
+                    '• Peso: ' + state.weight + ' kg + ' + state.cargo + ' kg carga (' + calc.totalPeakKg + ' kg total)',
+                    '• Uso: ' + usageMap[state.usage]
+                ];
+                if (configTaller && configTaller.ig) {
+                    lines.push('🔧 ' + shopName + ' | ' + configTaller.ig);
+                }
+                return lines.join('\n');
+            }
+
+            function mostrarToastCopiado() {
+                var toast = $('toast');
+                toast.classList.add('show');
+                setTimeout(function () {
+                    toast.classList.remove('show');
+                }, 2400);
+            }
+
+            function copiarAlPortapapeles(texto) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(texto).then(function () {
+                        mostrarToastCopiado();
+                    }).catch(function () {
+                        fallbackCopiar(texto);
+                    });
+                } else {
+                    fallbackCopiar(texto);
+                }
+            }
+
+            function fallbackCopiar(texto) {
+                var ta = document.createElement('textarea');
+                ta.value = texto;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {}
+                document.body.removeChild(ta);
+                mostrarToastCopiado();
+            }
+
+            $('guideBtn').addEventListener('click', function () {
+                var drawer = $('guideDrawer');
+                var isOpen = drawer.classList.toggle('open');
+                $('guideBtn').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                $('guideArrow').textContent = isOpen ? '▲' : '▼';
+            });
+
+            $('weightSlider').addEventListener('input', function (e) {
+                state.weight = clamp(Number(e.target.value) || 70, 40, 150);
+                $('weightInput').value = state.weight;
+                state.fOffset = 0;
+                state.rOffset = 0;
+                updateUI();
+            });
+
+            $('weightInput').addEventListener('input', function (e) {
+                var v = Number(e.target.value);
+                if (!isNaN(v) && v >= 30 && v <= 180) {
+                    state.weight = clamp(Math.round(v), 40, 150);
+                    $('weightSlider').value = state.weight;
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    updateUI();
+                }
+            });
+
+            $('weightInput').addEventListener('blur', function () {
+                $('weightInput').value = state.weight;
+                updateUI();
+            });
+
+            document.querySelectorAll('[data-wdelta]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.weight = clamp(state.weight + (Number(btn.dataset.wdelta) || 0), 40, 150);
+                    $('weightInput').value = state.weight;
+                    $('weightSlider').value = state.weight;
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    updateUI();
+                });
+            });
+
+            $('cargoSlider').addEventListener('input', function (e) {
+                setCargo(e.target.value);
+                updateUI();
+            });
+
+            document.querySelectorAll('.btn-cargo').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    setCargo(btn.dataset.cargo);
+                    updateUI();
+                });
+            });
+
+            var DEFAULT_BY_TREAD = {
+                lisa: 'ruta_700_28',
+                surcos: 'paseo_26_2125',
+                finos: 'gravel_700_40',
+                grandes: 'mtb_29_210'
+            };
+
+            document.querySelectorAll('.tread-card').forEach(function (card) {
+                card.addEventListener('click', function () {
+                    var tr = card.dataset.tread;
+                    state.tread = tr;
+                    state.treadSwitchedTire = false;
+                    var curTire = TIRES[state.tireKey];
+                    if (!curTire || curTire.tread !== tr) {
+                        var nextKey = DEFAULT_BY_TREAD[tr] || 'mtb_29_210';
+                        var nextTire = TIRES[nextKey];
+                        state.tireKey = nextKey;
+                        $('tireSelect').value = nextKey;
+                        syncAllLimitsToTire(nextTire);
+                        state.treadSwitchedTire = true;
+                    }
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    updateUI();
+                });
+            });
+
+            $('tireSelect').addEventListener('change', function (e) {
+                var key = e.target.value;
+                var tire = TIRES[key];
+                if (!tire) return;
+                state.tireKey = key;
+                state.tread = tire.tread;
+                state.treadSwitchedTire = false;
+                syncAllLimitsToTire(tire);
+                state.fOffset = 0;
+                state.rOffset = 0;
+                state.sim = 'ideal';
+                updateUI();
+            });
+
+            function toggleSep() {
+                state.separate = !state.separate;
+                $('sepToggle').classList.toggle('active', state.separate);
+                $('sepToggle').setAttribute('aria-checked', state.separate ? 'true' : 'false');
+                if (state.separate) {
+                    state.fMin = state.minPsi;
+                    state.fMax = state.maxPsi;
+                    state.rMin = state.minPsi;
+                    state.rMax = state.maxPsi;
+                    $('fMinInput').value = state.fMin;
+                    $('fMaxInput').value = state.fMax;
+                    $('rMinInput').value = state.rMin;
+                    $('rMaxInput').value = state.rMax;
+                    $('sharedLimitsWrap').style.display = 'none';
+                    $('sepLimitsWrap').classList.add('open');
+                } else {
+                    $('sharedLimitsWrap').style.display = 'flex';
+                    $('sepLimitsWrap').classList.remove('open');
+                }
+                updateUI();
+            }
+
+            $('sepToggle').addEventListener('click', toggleSep);
+            $('sepToggle').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleSep();
+                }
+            });
+
+            function bindLimitInput(id, prop, minV, maxV) {
+                var el = $(id);
+                el.addEventListener('input', function (e) {
+                    var v = Number(e.target.value);
+                    if (!isNaN(v) && v >= minV && v <= maxV) {
+                        state[prop] = Math.round(v);
+                        updateUI();
+                    }
+                });
+                el.addEventListener('blur', function () {
+                    el.value = state[prop];
+                    updateUI();
+                });
+            }
+            bindLimitInput('minPsiInput', 'minPsi', 5, 150);
+            bindLimitInput('maxPsiInput', 'maxPsi', 10, 180);
+            bindLimitInput('fMinInput', 'fMin', 5, 150);
+            bindLimitInput('fMaxInput', 'fMax', 10, 180);
+            bindLimitInput('rMinInput', 'rMin', 5, 150);
+            bindLimitInput('rMaxInput', 'rMax', 10, 180);
+
+            document.querySelectorAll('[data-lim]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var w = btn.dataset.lim;
+                    var d = Number(btn.dataset.delta) || 0;
+                    if (w === 'min') { state.minPsi = clamp(state.minPsi + d, 10, 140); $('minPsiInput').value = state.minPsi; }
+                    else if (w === 'max') { state.maxPsi = clamp(state.maxPsi + d, 15, 160); $('maxPsiInput').value = state.maxPsi; }
+                    else if (w === 'fmin') { state.fMin = clamp(state.fMin + d, 10, 140); $('fMinInput').value = state.fMin; }
+                    else if (w === 'fmax') { state.fMax = clamp(state.fMax + d, 15, 160); $('fMaxInput').value = state.fMax; }
+                    else if (w === 'rmin') { state.rMin = clamp(state.rMin + d, 10, 140); $('rMinInput').value = state.rMin; }
+                    else if (w === 'rmax') { state.rMax = clamp(state.rMax + d, 15, 160); $('rMaxInput').value = state.rMax; }
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('[data-fine]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var d = Number(btn.dataset.delta) || 0;
+                    if (btn.dataset.fine === 'front') state.fOffset += d;
+                    else state.rOffset += d;
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('.sim-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    state.sim = tab.dataset.sim || 'ideal';
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('.usage-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var next = btn.dataset.usage || 'ciudad';
+                    if (next === 'reparto' && state.cargo === 0) {
+                        setCargo(12);
+                    }
+                    state.usage = next;
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    state.sim = 'ideal';
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('.shift-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.shift = btn.dataset.shift || 'variable';
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('.loc-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.loc = btn.dataset.loc || 'espalda';
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    updateUI();
+                });
+            });
+
+            document.querySelectorAll('.frame-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.frame = btn.dataset.frame || 'delantera';
+                    state.fOffset = 0;
+                    state.rOffset = 0;
+                    updateUI();
+                });
+            });
+
+            $('sendWaBtn').addEventListener('click', function () {
+                var summary = buildWhatsAppSummary();
+                var url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(summary);
+                window.open(url, '_blank');
+            });
+
+            $('copyBtn').addEventListener('click', function () {
+                copiarAlPortapapeles(buildWhatsAppSummary());
+            });
+
+            updateUI();
+        })();
     </script>
 </body>
 </html>
