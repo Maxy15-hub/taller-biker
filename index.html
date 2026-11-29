@@ -23,7 +23,7 @@
     
     <style>
         /* =========================================================================
-           PALETA OFICIAL TALLER BIKER (LOGO NEGRO + NARANJA ÁMBAR + VIOLETA)
+           PALETA OFICIAL TALLER BIKER + ESCALA TIPOGRÁFICA LEGIBLE (+1.5 a +2px)
            ========================================================================= */
         :root {
             --bg-dark: #070707;
@@ -53,8 +53,8 @@
             background-color: var(--bg-dark);
             color: var(--text-light);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 14px;
-            line-height: 1.4;
+            font-size: 16px;
+            line-height: 1.45;
             overflow-x: hidden;
             color-scheme: dark;
         }
@@ -66,17 +66,17 @@
             padding-bottom: 105px;
         }
 
-        /* Navbar compacta */
+        /* Navbar */
         .navbar {
             background-color: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
-            padding: 8px 12px;
+            padding: 9px 12px;
         }
 
         .navbar-brand {
             color: var(--brand-orange) !important;
             font-weight: 800;
-            font-size: 1.05rem;
+            font-size: 1.15rem;
             letter-spacing: -0.01em;
         }
 
@@ -91,8 +91,8 @@
         }
 
         .user-avatar-nav {
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             border: 2px solid var(--brand-orange);
             object-fit: cover;
@@ -101,7 +101,7 @@
         .user-name-text {
             color: var(--text-light);
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.92rem;
         }
 
         /* Tarjetas */
@@ -118,13 +118,13 @@
             border-bottom: 1px solid var(--border-color);
             background-color: rgba(255, 152, 0, 0.03);
             font-weight: 700;
-            font-size: 0.9rem;
-            padding: 10px 14px;
+            font-size: 0.98rem;
+            padding: 11px 14px;
             color: var(--brand-orange);
         }
 
         .card-body {
-            padding: 12px 14px;
+            padding: 13px 14px;
         }
 
         /* Botones Naranja Ámbar y Violeta Eléctrico */
@@ -134,8 +134,8 @@
             font-weight: 800;
             border: none;
             border-radius: 10px;
-            padding: 9px 14px;
-            font-size: 0.88rem;
+            padding: 10px 14px;
+            font-size: 0.96rem;
             box-shadow: 0 3px 10px rgba(255, 106, 0, 0.25);
         }
 
@@ -145,8 +145,8 @@
         }
 
         .btn-brand-lg {
-            padding: 12px 16px;
-            font-size: 0.96rem;
+            padding: 13px 16px;
+            font-size: 1.04rem;
         }
 
         .btn-brand-purple {
@@ -155,8 +155,8 @@
             font-weight: 700;
             border: none;
             border-radius: 10px;
-            padding: 8px 14px;
-            font-size: 0.85rem;
+            padding: 9px 14px;
+            font-size: 0.92rem;
         }
 
         .btn-brand-purple:hover {
@@ -170,8 +170,8 @@
             background: transparent;
             border-radius: 9px;
             font-weight: 700;
-            font-size: 0.8rem;
-            padding: 5px 10px;
+            font-size: 0.88rem;
+            padding: 6px 11px;
         }
 
         .btn-outline-brand:hover {
@@ -185,8 +185,8 @@
             background: rgba(139, 44, 245, 0.06);
             border-radius: 9px;
             font-weight: 700;
-            font-size: 0.82rem;
-            padding: 7px 12px;
+            font-size: 0.9rem;
+            padding: 8px 12px;
         }
 
         .btn-outline-purple:hover {
@@ -194,9 +194,9 @@
             color: #ffffff;
         }
 
-        /* Inputs compactos */
+        /* Inputs */
         .form-label {
-            font-size: 0.78rem;
+            font-size: 0.86rem;
             margin-bottom: 4px;
             font-weight: 600;
         }
@@ -206,13 +206,13 @@
             border: 1px solid #2e2e3a;
             color: #ffffff !important;
             border-radius: 9px;
-            padding: 8px 10px;
-            font-size: 0.85rem;
+            padding: 9px 11px;
+            font-size: 0.94rem;
         }
 
         .form-control-sm {
-            padding: 6px 8px;
-            font-size: 0.8rem;
+            padding: 7px 9px;
+            font-size: 0.88rem;
         }
 
         .form-control::placeholder {
@@ -228,8 +228,8 @@
         }
 
         .select-tipo-doc {
-            font-size: 0.82rem !important;
-            padding: 7px 10px !important;
+            font-size: 0.9rem !important;
+            padding: 8px 11px !important;
             background-color: #15151c !important;
             color: var(--brand-orange) !important;
             border-color: #2e2e3a !important;
@@ -239,6 +239,7 @@
         .text-muted { color: var(--text-muted) !important; }
         .text-orange { color: var(--brand-orange) !important; }
         .text-purple { color: var(--brand-purple-bright) !important; }
+        .small, small { font-size: 0.88em; }
 
         /* Píldoras de descuentos (Violeta Eléctrico) */
         .promo-pill {
@@ -249,11 +250,11 @@
             border: 1px solid var(--brand-purple);
             background: var(--brand-purple-bg);
             cursor: pointer;
-            padding: 5px 11px;
+            padding: 6px 12px;
             border-radius: 999px;
-            font-size: 0.76rem;
+            font-size: 0.84rem;
             font-weight: 700;
-            margin: 2px 4px 4px 0;
+            margin: 2px 4px 5px 0;
             transition: transform 0.1s ease, background-color 0.15s ease;
         }
 
@@ -262,7 +263,7 @@
             background: rgba(139, 44, 245, 0.28);
         }
 
-        /* Pestañas de navegación */
+        /* Pestañas de navegación en 1 sola fila legible */
         .nav-tabs {
             border-bottom: 1px solid var(--border-color);
             display: flex;
@@ -277,12 +278,13 @@
         .nav-tabs .nav-link {
             color: #888894;
             border: none;
-            padding: 9px 2px;
-            font-size: 0.74rem;
+            padding: 10px 2px;
+            font-size: 0.84rem;
             font-weight: 700;
             white-space: nowrap;
             width: 100%;
             background: transparent;
+            letter-spacing: -0.01em;
         }
 
         .nav-tabs .nav-link.active {
@@ -308,9 +310,9 @@
             background: #17171f;
             border: 1px solid #2b2b36;
             border-radius: 9px;
-            padding: 8px 12px;
+            padding: 9px 12px;
             margin-bottom: 6px;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             cursor: pointer;
         }
 
@@ -321,7 +323,7 @@
 
         .catalog-item-check input[type="checkbox"] {
             accent-color: var(--brand-orange);
-            transform: scale(1.15);
+            transform: scale(1.2);
             cursor: pointer;
         }
 
@@ -334,7 +336,7 @@
 
         /* Totales */
         .total-highlight {
-            font-size: 1.05rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--brand-orange);
             white-space: nowrap;
@@ -342,7 +344,7 @@
         }
 
         .resta-highlight {
-            font-size: 1.05rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--brand-purple-bright);
             white-space: nowrap;
@@ -350,7 +352,7 @@
         }
 
         .monto-subtotal {
-            font-size: 0.9rem;
+            font-size: 0.98rem;
             font-weight: 700;
             white-space: nowrap;
             display: block;
@@ -362,18 +364,18 @@
             background-color: #050507;
             border: 1px dashed var(--brand-orange);
             border-radius: 10px;
-            padding: 11px;
+            padding: 12px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             white-space: pre-wrap;
-            font-size: 0.78rem;
-            line-height: 1.38;
+            font-size: 0.86rem;
+            line-height: 1.42;
             color: #FFB347;
-            max-height: 250px;
+            max-height: 270px;
             overflow-y: auto;
         }
 
         /* =========================================================================
-           ESTILOS DE LA CALCULADORA DE PRESIÓN (PSI) — ARMONIZADOS CON EL TALLER
+           ESTILOS DE LA CALCULADORA DE PRESIÓN (PSI) — TIPOGRAFÍA +1.5 a +2px
            ========================================================================= */
         #psiView {
             display: none;
@@ -388,7 +390,7 @@
             z-index: 100;
             background-color: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
-            padding: 8px 12px;
+            padding: 9px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -398,7 +400,7 @@
         .psi-brand-title {
             color: var(--brand-orange);
             font-weight: 800;
-            font-size: 1rem;
+            font-size: 1.12rem;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -409,8 +411,8 @@
             color: #070707;
             border: none;
             font-weight: 800;
-            font-size: 0.78rem;
-            padding: 6px 11px;
+            font-size: 0.86rem;
+            padding: 7px 12px;
             border-radius: 9px;
             cursor: pointer;
             display: inline-flex;
@@ -425,7 +427,7 @@
             padding: 10px 10px 20px;
             display: flex;
             flex-direction: column;
-            gap: 11px;
+            gap: 12px;
         }
 
         .psi-card {
@@ -434,7 +436,7 @@
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 14px;
-            padding: 12px;
+            padding: 13px;
         }
 
         .psi-card-results {
@@ -451,14 +453,14 @@
 
         .psi-app-title {
             margin: 0;
-            font-size: 1rem;
+            font-size: 1.12rem;
             font-weight: 800;
             color: var(--text-light);
         }
 
         .psi-app-sub {
             margin: 2px 0 0;
-            font-size: 0.75rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
         }
 
@@ -468,21 +470,21 @@
             color: var(--brand-purple-bright);
             border: 1px solid var(--brand-purple);
             border-radius: 999px;
-            padding: 3px 9px;
-            font-size: 0.7rem;
+            padding: 4px 10px;
+            font-size: 0.78rem;
             font-weight: 800;
         }
 
         .btn-guide {
             width: 100%;
-            min-height: 38px;
+            min-height: 40px;
             margin-top: 8px;
             background-color: #17171f;
             color: var(--brand-purple-bright);
             border: 1px solid #2e2e3a;
             border-radius: 10px;
-            padding: 7px 10px;
-            font-size: 0.76rem;
+            padding: 8px 10px;
+            font-size: 0.84rem;
             font-weight: 700;
             cursor: pointer;
             display: flex;
@@ -497,11 +499,11 @@
             background-color: #0b0b0f;
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 10px;
-            font-size: 0.76rem;
+            padding: 11px;
+            font-size: 0.84rem;
             color: #d1d5db;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
         }
 
         .guide-drawer.open {
@@ -528,13 +530,13 @@
         }
 
         .step-num {
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
             border-radius: 7px;
             background: var(--brand-orange-grad);
             color: #070707;
             font-weight: 900;
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -543,13 +545,13 @@
 
         .step-title {
             margin: 0;
-            font-size: 0.9rem;
+            font-size: 0.98rem;
             font-weight: 800;
             color: var(--text-light);
         }
 
         .step-desc {
-            font-size: 0.73rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
         }
 
@@ -559,8 +561,8 @@
             border: 1px solid #2e2e3a;
             color: var(--brand-orange);
             border-radius: 999px;
-            padding: 3px 9px;
-            font-size: 0.73rem;
+            padding: 4px 10px;
+            font-size: 0.82rem;
             font-weight: 800;
         }
 
@@ -592,7 +594,7 @@
         }
 
         .wheel-label {
-            font-size: 0.68rem;
+            font-size: 0.76rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.02em;
@@ -607,7 +609,7 @@
         }
 
         .psi-val {
-            font-size: 2.15rem;
+            font-size: 2.35rem;
             font-weight: 900;
             line-height: 1;
             color: #ffffff;
@@ -615,12 +617,12 @@
         }
 
         .psi-unit {
-            font-size: 0.75rem;
+            font-size: 0.84rem;
             font-weight: 800;
         }
 
         .wheel-sub {
-            font-size: 0.68rem;
+            font-size: 0.76rem;
             color: var(--text-muted);
         }
 
@@ -628,18 +630,18 @@
             display: flex;
             gap: 5px;
             width: 100%;
-            margin-top: 6px;
+            margin-top: 7px;
         }
 
         .btn-fine {
             flex: 1 1 0;
             min-width: 0;
-            min-height: 32px;
+            min-height: 35px;
             background-color: #181820;
             color: #f3f4f6;
             border: 1px solid #2e2e3a;
             border-radius: 7px;
-            font-size: 0.7rem;
+            font-size: 0.78rem;
             font-weight: 800;
             cursor: pointer;
             padding: 2px;
@@ -651,10 +653,10 @@
         }
 
         .fine-note {
-            font-size: 0.66rem;
+            font-size: 0.74rem;
             font-weight: 700;
             color: var(--brand-orange);
-            min-height: 13px;
+            min-height: 15px;
             margin-top: 3px;
         }
 
@@ -665,7 +667,7 @@
 
         .range-track {
             width: 100%;
-            height: 5px;
+            height: 6px;
             background-color: #1e1e28;
             border-radius: 999px;
             overflow: hidden;
@@ -680,7 +682,7 @@
         .range-labels {
             display: flex;
             justify-content: space-between;
-            font-size: 0.65rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
             margin-top: 2px;
             font-weight: 700;
@@ -689,10 +691,10 @@
         .alert-box {
             display: none;
             border-radius: 10px;
-            padding: 8px 10px;
-            font-size: 0.75rem;
+            padding: 9px 11px;
+            font-size: 0.84rem;
             margin-bottom: 10px;
-            line-height: 1.35;
+            line-height: 1.38;
         }
 
         .alert-box.show {
@@ -720,12 +722,12 @@
 
         .btn-wa {
             width: 100%;
-            min-height: 40px;
+            min-height: 43px;
             background: var(--brand-orange-grad);
             color: #070707;
             border: none;
             border-radius: 10px;
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 800;
             cursor: pointer;
             display: flex;
@@ -758,15 +760,15 @@
 
         .sim-tab {
             min-width: 0;
-            min-height: 34px;
+            min-height: 36px;
             background-color: #181820;
             color: #cbd5e1;
             border: 1px solid #2e2e3a;
             border-radius: 8px;
             padding: 4px 3px;
-            font-size: 0.67rem;
+            font-size: 0.75rem;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.18;
             cursor: pointer;
         }
 
@@ -786,7 +788,7 @@
 
         .sim-caption {
             margin: 6px 0 0;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             color: #d1d5db;
             text-align: center;
         }
@@ -808,7 +810,7 @@
         }
 
         .field-label {
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 700;
             color: #e5e7eb;
         }
@@ -824,12 +826,12 @@
         .btn-step {
             flex: 1 1 0;
             min-width: 0;
-            min-height: 38px;
+            min-height: 40px;
             background-color: #181820;
             color: #f3f4f6;
             border: 1px solid #2e2e3a;
             border-radius: 9px;
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 800;
             cursor: pointer;
             padding: 0 3px;
@@ -837,19 +839,19 @@
 
         .num-box {
             position: relative;
-            width: 78px;
+            width: 82px;
             flex-shrink: 0;
         }
 
         .num-input {
             width: 100%;
-            min-height: 38px;
+            min-height: 40px;
             background-color: #070709;
             color: #ffffff;
             border: 1px solid var(--brand-orange);
             border-radius: 9px;
             padding: 4px 26px 4px 6px;
-            font-size: 0.95rem;
+            font-size: 1.02rem;
             font-weight: 800;
             text-align: center;
         }
@@ -859,7 +861,7 @@
             right: 7px;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 0.68rem;
+            font-size: 0.76rem;
             font-weight: 700;
             color: var(--text-muted);
             pointer-events: none;
@@ -884,15 +886,15 @@
 
         .btn-cargo {
             min-width: 0;
-            min-height: 38px;
+            min-height: 42px;
             background-color: #0b0b0f;
             color: #cbd5e1;
             border: 1px solid #24242e;
             border-radius: 9px;
-            padding: 4px 3px;
-            font-size: 0.7rem;
+            padding: 5px 3px;
+            font-size: 0.78rem;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.18;
             cursor: pointer;
         }
 
@@ -914,7 +916,7 @@
             background-color: #0b0b0f;
             border: 1.5px solid #24242e;
             border-radius: 10px;
-            padding: 8px 6px;
+            padding: 9px 6px;
             text-align: center;
             color: #f3f4f6;
             cursor: pointer;
@@ -930,24 +932,24 @@
         }
 
         .tread-title {
-            font-size: 0.76rem;
+            font-size: 0.84rem;
             font-weight: 800;
         }
 
         .tread-sub {
-            font-size: 0.67rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
         }
 
         .select-tire {
             width: 100%;
-            min-height: 40px;
+            min-height: 43px;
             background-color: #0b0b0f;
             color: #f3f4f6;
             border: 1px solid #2e2e3a;
             border-radius: 10px;
-            padding: 8px 10px;
-            font-size: 0.82rem;
+            padding: 9px 10px;
+            font-size: 0.9rem;
             font-weight: 700;
             margin-bottom: 10px;
         }
@@ -966,7 +968,7 @@
             justify-content: space-between;
             gap: 6px;
             margin-bottom: 6px;
-            font-size: 0.75rem;
+            font-size: 0.82rem;
             font-weight: 800;
             color: var(--brand-orange);
         }
@@ -983,8 +985,8 @@
         .behavior-list {
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            font-size: 0.73rem;
+            gap: 6px;
+            font-size: 0.81rem;
             color: #d1d5db;
         }
 
@@ -992,7 +994,7 @@
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 6px 8px;
+            padding: 7px 9px;
         }
 
         .limits-box {
@@ -1004,7 +1006,7 @@
         }
 
         .limits-intro {
-            font-size: 0.74rem;
+            font-size: 0.82rem;
             color: #d1d5db;
             margin-bottom: 8px;
         }
@@ -1021,7 +1023,7 @@
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 9px;
-            padding: 7px 9px;
+            padding: 8px 9px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1036,13 +1038,13 @@
         }
 
         .limit-name {
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             font-weight: 800;
             text-transform: uppercase;
         }
 
         .limit-hint {
-            font-size: 0.67rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
         }
 
@@ -1054,13 +1056,13 @@
         }
 
         .btn-lim {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             background-color: #181820;
             color: #f3f4f6;
             border: 1px solid #2e2e3a;
             border-radius: 8px;
-            font-size: 1rem;
+            font-size: 1.05rem;
             font-weight: 800;
             cursor: pointer;
             display: flex;
@@ -1070,18 +1072,18 @@
 
         .lim-num-box {
             position: relative;
-            width: 66px;
+            width: 70px;
         }
 
         .lim-input {
             width: 100%;
-            height: 34px;
+            height: 36px;
             background-color: #070709;
             color: #ffffff;
             border: 1px solid #2e2e3a;
             border-radius: 8px;
             padding: 3px 22px 3px 5px;
-            font-size: 0.88rem;
+            font-size: 0.94rem;
             font-weight: 800;
             text-align: center;
         }
@@ -1091,7 +1093,7 @@
             right: 5px;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 0.62rem;
+            font-size: 0.68rem;
             font-weight: 700;
             color: var(--text-muted);
             pointer-events: none;
@@ -1099,7 +1101,7 @@
 
         .sep-toggle {
             width: 100%;
-            min-height: 40px;
+            min-height: 42px;
             margin-top: 8px;
             padding: 8px 10px;
             background-color: var(--bg-card);
@@ -1119,14 +1121,14 @@
         }
 
         .sep-toggle-lbl {
-            font-size: 0.75rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #f3f4f6;
         }
 
         .switch-pill {
-            width: 38px;
-            height: 20px;
+            width: 40px;
+            height: 22px;
             background-color: #1e1e28;
             border: 1px solid #4b5563;
             border-radius: 999px;
@@ -1139,8 +1141,8 @@
             position: absolute;
             top: 2px;
             left: 2px;
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             background-color: #9ca3af;
             transition: transform 0.18s ease, background-color 0.18s ease;
@@ -1180,7 +1182,7 @@
         }
 
         .wheel-subbox-title {
-            font-size: 0.7rem;
+            font-size: 0.78rem;
             font-weight: 800;
             text-transform: uppercase;
         }
@@ -1193,11 +1195,11 @@
 
         .opt-btn {
             min-width: 0;
-            min-height: 46px;
+            min-height: 48px;
             background-color: #0b0b0f;
             border: 1.5px solid #24242e;
             border-radius: 10px;
-            padding: 7px 8px;
+            padding: 8px 8px;
             text-align: left;
             color: #f3f4f6;
             cursor: pointer;
@@ -1218,15 +1220,15 @@
         }
 
         .opt-title {
-            font-size: 0.76rem;
+            font-size: 0.84rem;
             font-weight: 800;
-            line-height: 1.18;
+            line-height: 1.2;
         }
 
         .opt-sub {
-            font-size: 0.67rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
-            line-height: 1.18;
+            line-height: 1.2;
         }
 
         .delivery-panel {
@@ -1243,21 +1245,21 @@
         }
 
         .delivery-head {
-            font-size: 0.82rem;
+            font-size: 0.9rem;
             font-weight: 800;
             color: var(--brand-purple-bright);
             margin-bottom: 3px;
         }
 
         .delivery-p {
-            font-size: 0.73rem;
+            font-size: 0.81rem;
             color: #d1d5db;
             margin: 0 0 8px;
         }
 
         .mini-lbl {
             display: block;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             font-weight: 700;
             color: var(--text-muted);
             margin: 6px 0 5px;
@@ -1269,7 +1271,7 @@
             border: 1px solid var(--border-color);
             border-radius: 9px;
             padding: 8px;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
         }
 
         .split-bar {
@@ -1295,7 +1297,7 @@
         .split-legend {
             display: flex;
             justify-content: space-between;
-            font-size: 0.68rem;
+            font-size: 0.76rem;
             font-weight: 700;
         }
 
@@ -1308,7 +1310,7 @@
         }
 
         .diag-title {
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             font-weight: 800;
             text-transform: uppercase;
             color: var(--brand-orange);
@@ -1317,9 +1319,9 @@
 
         .diag-text {
             margin: 0;
-            font-size: 0.78rem;
+            font-size: 0.86rem;
             color: #e5e7eb;
-            line-height: 1.4;
+            line-height: 1.44;
         }
 
         .toast-psi {
@@ -1330,8 +1332,8 @@
             background: var(--brand-orange-grad);
             color: #070707;
             font-weight: 800;
-            font-size: 0.8rem;
-            padding: 8px 14px;
+            font-size: 0.88rem;
+            padding: 9px 15px;
             border-radius: 999px;
             box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
             opacity: 0;
@@ -1367,7 +1369,7 @@
         </nav>
 
         <div class="container-fluid pt-2 px-2" style="max-width: 600px;">
-            <!-- 4 Pestañas en 1 sola fila compacta -->
+            <!-- 4 Pestañas en 1 sola fila legible -->
             <ul class="nav nav-tabs mb-2" id="mainTabs" role="tablist">
                 <li class="nav-item">
                     <button class="nav-link active" id="presupuesto-tab" data-bs-toggle="tab" data-bs-target="#presupuesto" type="button"><i class="fas fa-calculator me-1"></i>Caja / Doc</button>
@@ -1389,7 +1391,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-file-invoice-dollar me-1"></i>Emisión de Documentos</span>
-                            <button class="btn btn-sm btn-outline-secondary text-light py-0 px-2" style="font-size:0.75rem;" onclick="limpiarPresupuesto()">Limpiar</button>
+                            <button class="btn btn-sm btn-outline-secondary text-light py-0 px-2" style="font-size:0.82rem;" onclick="limpiarPresupuesto()">Limpiar</button>
                         </div>
                         <div class="card-body">
                             <div class="mb-2">
@@ -1420,13 +1422,13 @@
 
                             <div class="row g-2">
                                 <div class="col-12">
-                                    <div class="small fw-bold mb-1 text-orange" style="font-size:0.75rem;">MANO DE OBRA / SERVICIOS</div>
+                                    <div class="fw-bold mb-1 text-orange" style="font-size:0.84rem;">MANO DE OBRA / SERVICIOS</div>
                                     <div id="serviciosList"></div>
                                     <button class="btn btn-outline-brand w-100 mt-1" onclick="addServicioRow()"><i class="fas fa-plus me-1"></i> Agregar Servicio</button>
                                 </div>
 
                                 <div class="col-12 mt-2">
-                                    <div class="small fw-bold mb-1 text-purple" style="font-size:0.75rem;">MATERIALES / REPUESTOS</div>
+                                    <div class="fw-bold mb-1 text-purple" style="font-size:0.84rem;">MATERIALES / REPUESTOS</div>
                                     <div id="repuestosList"></div>
                                     <button class="btn btn-outline-purple w-100 mt-1" onclick="addRepuestoRow()"><i class="fas fa-plus me-1"></i> Agregar Repuesto</button>
                                 </div>
@@ -1458,19 +1460,19 @@
                             <div class="p-2 border border-secondary rounded bg-black mt-3">
                                 <div class="row text-center align-items-center g-0">
                                     <div class="col-3 border-end border-secondary">
-                                        <small class="text-muted d-block" style="font-size:0.62rem;">M. OBRA</small>
+                                        <small class="text-muted d-block" style="font-size:0.7rem;">M. OBRA</small>
                                         <span id="subtotalServiciosDisplay" class="monto-subtotal">$0</span>
                                     </div>
                                     <div class="col-3 border-end border-secondary">
-                                        <small class="text-muted d-block" style="font-size:0.62rem;">REPUESTOS</small>
+                                        <small class="text-muted d-block" style="font-size:0.7rem;">REPUESTOS</small>
                                         <span id="subtotalRepuestosDisplay" class="monto-subtotal text-purple">$0</span>
                                     </div>
                                     <div class="col-3 border-end border-secondary">
-                                        <small class="text-muted d-block" style="font-size:0.62rem;">TOTAL</small>
+                                        <small class="text-muted d-block" style="font-size:0.7rem;">TOTAL</small>
                                         <span id="totalFinalDisplay" class="total-highlight">$0</span>
                                     </div>
                                     <div class="col-3">
-                                        <small class="d-block text-purple" style="font-size:0.62rem;">RESTA</small>
+                                        <small class="d-block text-purple" style="font-size:0.7rem;">RESTA</small>
                                         <span id="restaFinalDisplay" class="resta-highlight">$0</span>
                                     </div>
                                 </div>
@@ -3008,7 +3010,7 @@
                                 <strong class="text-orange"><i class="fas fa-user me-1"></i>${cliente}</strong>
                                 <small class="text-muted d-block">${trabajos.length} registro(s) en total</small>
                             </div>
-                            <span class="badge" style="background:#1c1c24; color:var(--brand-orange); border:1px solid var(--brand-orange);">Ver Historial <i class="fas fa-chevron-right ms-1"></i></span>
+                            <span class="badge" style="background:#1c1c24; color:var(--brand-orange); border:1px solid var(--brand-orange); font-size:0.78rem;">Ver Historial <i class="fas fa-chevron-right ms-1"></i></span>
                         </div>
                     </div>
                 `;
@@ -3031,8 +3033,8 @@
             trabajosCliente.forEach(h => {
                 const esDiag = h.tipoRegistro === 'diagnostico';
                 const badgeTipo = esDiag
-                    ? `<span class="badge mb-1" style="background:var(--brand-purple-bg); color:var(--brand-purple-bright); border:1px solid var(--brand-purple); font-size:0.65rem;">Diagnóstico Técnico</span>`
-                    : `<span class="badge mb-1" style="background:rgba(255,152,0,0.14); color:var(--brand-orange); border:1px solid var(--brand-orange); font-size:0.65rem;">Comprobante / Presupuesto</span>`;
+                    ? `<span class="badge mb-1" style="background:var(--brand-purple-bg); color:var(--brand-purple-bright); border:1px solid var(--brand-purple); font-size:0.74rem;">Diagnóstico Técnico</span>`
+                    : `<span class="badge mb-1" style="background:rgba(255,152,0,0.14); color:var(--brand-orange); border:1px solid var(--brand-orange); font-size:0.74rem;">Comprobante / Presupuesto</span>`;
                 const infoExtra = esDiag ? `📅 ${h.fecha}` : `📅 ${h.fecha} | Total: <span class="text-orange">$${h.total.toLocaleString()}</span>`;
                 const botonEditar = esDiag
                     ? `<button class="btn btn-sm btn-brand-purple p-1 px-2" onclick="reEditarDiagnosticoDesdeHistorial(${h.id})" title="Re-editar diagnóstico"><i class="fas fa-pen"></i></button>`
@@ -3043,8 +3045,8 @@
                         <div class="card-body p-2 d-flex justify-content-between align-items-center">
                             <div>
                                 ${badgeTipo}
-                                <strong class="small d-block text-light">🚲 ${h.bici}</strong>
-                                <small class="text-muted" style="font-size:0.75rem;">${infoExtra}</small>
+                                <strong class="d-block text-light" style="font-size:0.94rem;">🚲 ${h.bici}</strong>
+                                <small class="text-muted" style="font-size:0.82rem;">${infoExtra}</small>
                             </div>
                             <div class="d-flex gap-1">
                                 <button class="btn btn-sm btn-outline-brand p-1 px-2" onclick="verComprobanteModalText(${h.id})" title="Ver detalle"><i class="fas fa-eye"></i></button>
