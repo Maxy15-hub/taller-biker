@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Taller Biker - Gestión Profesional</title>
-    
+
     <!-- Vinculación PWA Standalone -->
     <meta name="theme-color" content="#070707">
     <meta name="mobile-web-app-capable" content="yes">
@@ -15,12 +15,12 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- SDK Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-    
+
     <style>
         /* =========================================================================
            PALETA OFICIAL TALLER BIKER + ESCALA TIPOGRÁFICA LEGIBLE (+1.5 a +2px)
@@ -1709,11 +1709,11 @@
 
                 <div id="guideDrawer" class="guide-drawer">
                     <div class="guide-item"><strong>700c:</strong> Es el tamaño estándar de rueda grande y finita (parecida en altura a rodado 28/29). El segundo número (ej. <em>700x28c</em> o <em>700x40c</em>) es el ancho de la goma en milímetros: cuanto más finita, más PSI necesita.</div>
-                    <div class="guide-item"><strong>Ruta:</strong> Bicis de carrera de asfalto con manubrio curvo y cubiertas muy finitas (23 a 28 mm). Llevan entre 70 y 100 PSI para rodar rápido sin frenarse.</div>
+                    <div class="guide-item"><strong>Ruta:</strong> Bicis de carrera de asfalto con manubrio curvo y cubiertas muy finitas (23 a 28 mm). Llevan entre 65 y 100 PSI para rodar rápido sin frenarse.</div>
                     <div class="guide-item"><strong>Fija (Fixie):</strong> Bicis urbanas de un solo cambio directo (piñón fijo, sin rueda libre). Usan cubiertas finitas 700c igual que las de ruta.</div>
                     <div class="guide-item"><strong>Gravel / Mixta:</strong> Rueda grande 700c pero con cubierta más ancha (32 a 45 mm) y tacos bajos. Sirve tanto para asfalto roto como para tierra y ripio.</div>
                     <div class="guide-item"><strong>Paseo / Playera:</strong> Bicis cómodas de ciudad (rodado 26 balón ancho o rodado 28 inglés) con dibujo liso o surcos para agua.</div>
-                    <div class="guide-item"><strong>MTB (Mountain Bike):</strong> Rodado 26, 27.5 o 29 con cubiertas anchas y tacos grandes. Llevan menos PSI (25 a 42) para copiar pozos y agarrar bien.</div>
+                    <div class="guide-item"><strong>MTB (Mountain Bike):</strong> Rodado 26, 27.5 o 29 con cubiertas anchas y tacos grandes. Llevan menos PSI (22 a 38) para copiar pozos y agarrar bien.</div>
                 </div>
             </header>
 
@@ -1732,7 +1732,7 @@
                     <div class="wheel-card wheel-front">
                         <span class="wheel-label text-purple">● Rueda Delantera</span>
                         <div class="psi-row">
-                            <span id="frontPsiOut" class="psi-val">29</span>
+                            <span id="frontPsiOut" class="psi-val">23</span>
                             <span class="psi-unit text-purple">PSI</span>
                         </div>
                         <span class="wheel-sub">Agarre al doblar y frenar</span>
@@ -1748,8 +1748,8 @@
                                 <div id="frontBar" class="range-fill" style="width: 15%; background-color: var(--brand-purple);"></div>
                             </div>
                             <div class="range-labels">
-                                <span id="frontMinLbl">Min 28</span>
-                                <span id="frontMaxLbl">Max 50</span>
+                                <span id="frontMinLbl">Min 22</span>
+                                <span id="frontMaxLbl">Max 45</span>
                             </div>
                         </div>
                     </div>
@@ -1758,7 +1758,7 @@
                     <div class="wheel-card wheel-rear">
                         <span class="wheel-label text-orange">● Rueda Trasera</span>
                         <div class="psi-row">
-                            <span id="rearPsiOut" class="psi-val">32</span>
+                            <span id="rearPsiOut" class="psi-val">26</span>
                             <span class="psi-unit text-orange">PSI</span>
                         </div>
                         <span class="wheel-sub">Carga peso sin llantazo</span>
@@ -1774,8 +1774,8 @@
                                 <div id="rearBar" class="range-fill" style="width: 28%; background-color: var(--brand-orange);"></div>
                             </div>
                             <div class="range-labels">
-                                <span id="rearMinLbl">Min 28</span>
-                                <span id="rearMaxLbl">Max 50</span>
+                                <span id="rearMinLbl">Min 22</span>
+                                <span id="rearMaxLbl">Max 45</span>
                             </div>
                         </div>
                     </div>
@@ -1878,6 +1878,21 @@
                         <button type="button" class="btn-cargo" data-cargo="8">Media<br><strong>8 kg</strong></button>
                         <button type="button" class="btn-cargo" data-cargo="12">Súper / Pesada<br><strong>12 kg</strong></button>
                         <button type="button" class="btn-cargo" data-cargo="15">Tope cargado<br><strong>15 kg</strong></button>
+                    </div>
+
+                    <!-- Ubicación de la carga (visible siempre que cargues peso extra o uses modo reparto) -->
+                    <div id="cargoLocWrap" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
+                        <span class="mini-lbl" style="margin-top:0;">¿Dónde llevás ese peso extra?</span>
+                        <div class="options-grid">
+                            <button type="button" class="opt-btn loc-btn active-purple" data-loc="espalda">
+                                <span class="opt-title">🎒 Mochila en espalda</span>
+                                <span class="opt-sub">75% atrás / 25% adelante</span>
+                            </button>
+                            <button type="button" class="opt-btn loc-btn" data-loc="caja">
+                                <span class="opt-title">📦 Portaequipaje / Caja</span>
+                                <span class="opt-sub">88% atrás / 12% adelante</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -2003,7 +2018,7 @@
                             <div class="limit-ctrl">
                                 <button type="button" class="btn-lim" data-lim="min" data-delta="-1" aria-label="Bajar mínima PSI">−</button>
                                 <div class="lim-num-box">
-                                    <input id="minPsiInput" class="lim-input" type="number" min="10" max="140" value="28" aria-label="Mínima PSI" />
+                                    <input id="minPsiInput" class="lim-input" type="number" min="10" max="140" value="22" aria-label="Mínima PSI" />
                                     <span class="lim-suffix">PSI</span>
                                 </div>
                                 <button type="button" class="btn-lim" data-lim="min" data-delta="1" aria-label="Subir mínima PSI">+</button>
@@ -2018,7 +2033,7 @@
                             <div class="limit-ctrl">
                                 <button type="button" class="btn-lim" data-lim="max" data-delta="-1" aria-label="Bajar máxima PSI">−</button>
                                 <div class="lim-num-box">
-                                    <input id="maxPsiInput" class="lim-input" type="number" min="15" max="160" value="50" aria-label="Máxima PSI" />
+                                    <input id="maxPsiInput" class="lim-input" type="number" min="15" max="160" value="45" aria-label="Máxima PSI" />
                                     <span class="lim-suffix">PSI</span>
                                 </div>
                                 <button type="button" class="btn-lim" data-lim="max" data-delta="1" aria-label="Subir máxima PSI">+</button>
@@ -2042,7 +2057,7 @@
                                 <div class="limit-ctrl">
                                     <button type="button" class="btn-lim" data-lim="fmin" data-delta="-1">−</button>
                                     <div class="lim-num-box">
-                                        <input id="fMinInput" class="lim-input" type="number" min="10" max="140" value="28" />
+                                        <input id="fMinInput" class="lim-input" type="number" min="10" max="140" value="22" />
                                         <span class="lim-suffix">PSI</span>
                                     </div>
                                     <button type="button" class="btn-lim" data-lim="fmin" data-delta="1">+</button>
@@ -2057,7 +2072,7 @@
                                 <div class="limit-ctrl">
                                     <button type="button" class="btn-lim" data-lim="fmax" data-delta="-1">−</button>
                                     <div class="lim-num-box">
-                                        <input id="fMaxInput" class="lim-input" type="number" min="15" max="160" value="50" />
+                                        <input id="fMaxInput" class="lim-input" type="number" min="15" max="160" value="45" />
                                         <span class="lim-suffix">PSI</span>
                                     </div>
                                     <button type="button" class="btn-lim" data-lim="fmax" data-delta="1">+</button>
@@ -2075,7 +2090,7 @@
                                 <div class="limit-ctrl">
                                     <button type="button" class="btn-lim" data-lim="rmin" data-delta="-1">−</button>
                                     <div class="lim-num-box">
-                                        <input id="rMinInput" class="lim-input" type="number" min="10" max="140" value="28" />
+                                        <input id="rMinInput" class="lim-input" type="number" min="10" max="140" value="22" />
                                         <span class="lim-suffix">PSI</span>
                                     </div>
                                     <button type="button" class="btn-lim" data-lim="rmin" data-delta="1">+</button>
@@ -2090,7 +2105,7 @@
                                 <div class="limit-ctrl">
                                     <button type="button" class="btn-lim" data-lim="rmax" data-delta="-1">−</button>
                                     <div class="lim-num-box">
-                                        <input id="rMaxInput" class="lim-input" type="number" min="15" max="160" value="50" />
+                                        <input id="rMaxInput" class="lim-input" type="number" min="15" max="160" value="45" />
                                         <span class="lim-suffix">PSI</span>
                                     </div>
                                     <button type="button" class="btn-lim" data-lim="rmax" data-delta="1">+</button>
@@ -2150,18 +2165,6 @@
                         <button type="button" class="opt-btn shift-btn" data-shift="fija">
                             <span class="opt-title">Carga pesada fija</span>
                             <span class="opt-sub">Calibra al 100% del peso cargado</span>
-                        </button>
-                    </div>
-
-                    <span class="mini-lbl">Ubicación de la carga</span>
-                    <div class="options-grid">
-                        <button type="button" class="opt-btn loc-btn active-purple" data-loc="espalda">
-                            <span class="opt-title">Mochila en espalda</span>
-                            <span class="opt-sub">75% atrás / 25% adelante</span>
-                        </button>
-                        <button type="button" class="opt-btn loc-btn" data-loc="caja">
-                            <span class="opt-title">Portaequipaje / Caja</span>
-                            <span class="opt-sub">88% atrás / 12% adelante</span>
                         </button>
                     </div>
 
@@ -2394,7 +2397,7 @@
                     if (data.presetsDescuentos) presetsDescuentos = data.presetsDescuentos;
                     if (data.historialComprobantes) historialComprobantes = data.historialComprobantes;
                     if (data.configTaller) configTaller = data.configTaller;
-                    
+
                     saveData();
                     cargarInputsConfig();
                     renderPresetsModal();
@@ -2412,7 +2415,7 @@
             if (user) {
                 const fullName = user.displayName ? user.displayName : 'Maxi';
                 const photo = user.photoURL ? `<img src="${user.photoURL}" class="user-avatar-nav" alt="Profile">` : `<i class="fas fa-user-circle fa-lg text-orange"></i>`;
-                
+
                 authContainer.innerHTML = `
                     <div class="user-profile-badge" onclick="abrirConfigModal()">
                         ${photo}
@@ -2474,7 +2477,7 @@
             configTaller.telefono = document.getElementById('cfg_telefono').value || "";
             configTaller.alias = document.getElementById('cfg_alias').value || "";
             configTaller.ig = document.getElementById('cfg_ig').value || "";
-            
+
             saveData();
             cargarInputsConfig();
             calcularPresupuestoVivo();
@@ -2499,7 +2502,7 @@
         function addRepuestoRow(nombre = '', precio = '', cantidad = 1) {
             const container = document.getElementById('repuestosList');
             const datalistId = 'dl_repuestos_' + Date.now() + Math.floor(Math.random() * 1000);
-            
+
             let optionsHtml = '';
             repuestosGuardados.forEach(r => {
                 optionsHtml += `<option value="${r.nombre}" data-precio="${r.precio}">`;
@@ -2642,7 +2645,7 @@
             });
 
             calcularPresupuestoVivo();
-            
+
             const modalEl = document.getElementById('catalogoModal');
             const modalObj = bootstrap.Modal.getInstance(modalEl);
             if (modalObj) modalObj.hide();
@@ -2745,9 +2748,9 @@
             const cliente = document.getElementById('p_cliente').value || 'Cliente';
             const bici = document.getElementById('p_bici').value || 'Vehículo';
             const fecha = new Date().toLocaleDateString('es-AR');
-            
+
             let subServicios = 0, subRepuestos = 0;
-            
+
             document.querySelectorAll('.s-row').forEach(r => {
                 const cant = parseInt(r.querySelector('.s-cant').value) || 1;
                 const precioUnit = parseFloat(r.querySelector('.s-precio').value) || 0;
@@ -2759,7 +2762,7 @@
                 const precioUnit = parseFloat(r.querySelector('.r-precio').value) || 0;
                 subRepuestos += (cant * precioUnit);
             });
-            
+
             const descuento = parseFloat(document.getElementById('p_descuento_monto').value) || 0;
             const adelanto = parseFloat(document.getElementById('p_adelanto_monto').value) || 0;
 
@@ -2786,7 +2789,7 @@
                 txt += `📌 Estado: ✅ COBRADO Y ENTREGADO\n`;
                 txt += `──────────────────────────────\n`;
             }
-            
+
             txt += `📦 DETALLE DE MATERIALES / REPUESTOS\n`;
             let hasR = false;
             document.querySelectorAll('.r-row').forEach(r => {
@@ -2838,14 +2841,14 @@
             }
 
             txt += `──────────────────────────────\n`;
-            
+
             if (tipoDoc === "comprobante") {
                 txt += `💳 Medios de pago: Efectivo / Transferencia\n`;
                 if (configTaller.alias) txt += `📌 Alias: ${configTaller.alias}\n\n`;
                 txt += `¡Gracias por la confianza! Cuidá tu bici. 🚲💨\n`;
                 txt += `──────────────────────────────\n`;
             }
-            
+
             txt += `🔧 ${configTaller.nombre} | ${configTaller.ig}\n`;
             if (configTaller.direccion) txt += `📍 ${configTaller.direccion}\n`;
             if (configTaller.telefono) txt += `📲 Consultas: ${configTaller.telefono}`;
@@ -2868,7 +2871,7 @@
             aprenderRepuestosNuevos();
 
             const { txt, cliente, bici, total, fecha } = construirTextoComprobante();
-            
+
             historialComprobantes.unshift({ 
                 id: Date.now(), 
                 tipoRegistro: 'comprobante',
@@ -2942,7 +2945,7 @@
 
         function enviarDiagnosticoWhatsApp() {
             const { txt, cliente, bici, hallazgos, fecha } = generarDiagnosticoTexto();
-            
+
             historialComprobantes.unshift({
                 id: Date.now(),
                 tipoRegistro: 'diagnostico',
@@ -3066,7 +3069,7 @@
                 historialComprobantes = historialComprobantes.filter(h => h.id !== id);
                 saveData();
                 renderHistorialClientes();
-                
+
                 const restantes = historialComprobantes.filter(h => (h.cliente ? h.cliente.trim() : 'Sin Nombre') === clienteActualAbierto);
                 if (restantes.length > 0) {
                     abrirHistorialCliente(clienteActualAbierto);
@@ -3083,7 +3086,7 @@
             if (!item) return;
             itemComprobanteSeleccionado = item;
             document.getElementById('comprobanteTextoView').innerText = item.texto;
-            
+
             const btnContainer = document.getElementById('modalActionButtons');
             if (item.tipoRegistro === 'diagnostico') {
                 btnContainer.innerHTML = `
@@ -3149,7 +3152,7 @@
             document.getElementById('p_descuento_nombre').value = item.descuentoNombre || '';
             document.getElementById('p_descuento_monto').value = item.descuentoMonto || '';
             document.getElementById('p_adelanto_monto').value = item.adelantoMonto || '';
-            
+
             document.getElementById('serviciosList').innerHTML = '';
             document.getElementById('repuestosList').innerHTML = '';
 
@@ -3176,31 +3179,31 @@
         }
 
         // =========================================================================
-        // MÓDULO CALCULADORA DE PRESIÓN DE CUBIERTAS (PSI)
+        // MÓDULO CALCULADORA DE PRESIÓN DE CUBIERTAS (PSI) - CALIBRACIÓN CORREGIDA
         // =========================================================================
         (function () {
             'use strict';
 
             var TIRES = {
-                paseo_26_2125: { code: '26 x 2.125"', name: '26 x 2.125" (Playera)',    mm: 54, min: 30, max: 45, base70: 35, tread: 'surcos',  narrow: false },
-                paseo_26_195:  { code: '26 x 1.95"',  name: '26 x 1.95" (Paseo)',       mm: 50, min: 35, max: 55, base70: 40, tread: 'surcos',  narrow: false },
-                paseo_28_15:   { code: '28 x 1 1/2',  name: '28 x 1 1/2 (Inglesa)',     mm: 40, min: 40, max: 65, base70: 48, tread: 'surcos',  narrow: false },
+                paseo_26_2125: { code: '26 x 2.125"', name: '26 x 2.125" (Playera)',    mm: 54, min: 25, max: 45, base70: 29, tread: 'surcos',  narrow: false },
+                paseo_26_195:  { code: '26 x 1.95"',  name: '26 x 1.95" (Paseo)',       mm: 50, min: 30, max: 50, base70: 33, tread: 'surcos',  narrow: false },
+                paseo_28_15:   { code: '28 x 1 1/2',  name: '28 x 1 1/2 (Inglesa)',     mm: 40, min: 35, max: 60, base70: 40, tread: 'surcos',  narrow: false },
 
-                mtb_29_225:    { code: '29 x 2.25"',  name: '29 x 2.25" (MTB ancha)',   mm: 57, min: 25, max: 45, base70: 28, tread: 'grandes', narrow: false },
-                mtb_29_210:    { code: '29 x 2.10"',  name: '29 x 2.10" (MTB)',         mm: 53, min: 28, max: 50, base70: 31, tread: 'grandes', narrow: false },
-                mtb_275_210:   { code: '27.5 x 2.10"',name: '27.5 x 2.10" (MTB)',       mm: 53, min: 28, max: 50, base70: 32, tread: 'grandes', narrow: false },
-                mtb_26_210:    { code: '26 x 2.10"',  name: '26 x 2.10" (MTB)',         mm: 53, min: 30, max: 50, base70: 34, tread: 'grandes', narrow: false },
-                mtb_26_195:    { code: '26 x 1.95"',  name: '26 x 1.95" (MTB mixta)',   mm: 50, min: 35, max: 55, base70: 38, tread: 'grandes', narrow: false },
+                mtb_29_225:    { code: '29 x 2.25"',  name: '29 x 2.25" (MTB ancha)',   mm: 57, min: 20, max: 40, base70: 24, tread: 'grandes', narrow: false },
+                mtb_29_210:    { code: '29 x 2.10"',  name: '29 x 2.10" (MTB)',         mm: 53, min: 22, max: 45, base70: 26, tread: 'grandes', narrow: false },
+                mtb_275_210:   { code: '27.5 x 2.10"',name: '27.5 x 2.10" (MTB)',       mm: 53, min: 22, max: 45, base70: 27, tread: 'grandes', narrow: false },
+                mtb_26_210:    { code: '26 x 2.10"',  name: '26 x 2.10" (MTB)',         mm: 53, min: 24, max: 45, base70: 28, tread: 'grandes', narrow: false },
+                mtb_26_195:    { code: '26 x 1.95"',  name: '26 x 1.95" (MTB mixta)',   mm: 50, min: 26, max: 50, base70: 31, tread: 'grandes', narrow: false },
 
-                gravel_700_45: { code: '700 x 45c',   name: '700 x 45c (Gravel ancha)', mm: 45, min: 35, max: 65, base70: 42, tread: 'finos',   narrow: false },
-                gravel_700_40: { code: '700 x 40c',   name: '700 x 40c (Gravel)',       mm: 40, min: 40, max: 70, base70: 47, tread: 'finos',   narrow: false },
-                gravel_700_38: { code: '700 x 38c',   name: '700 x 38c (Híbrida)',      mm: 38, min: 45, max: 75, base70: 50, tread: 'finos',   narrow: false },
-                gravel_700_35: { code: '700 x 35c',   name: '700 x 35c (Urbana)',       mm: 35, min: 50, max: 75, base70: 55, tread: 'finos',   narrow: false },
-                gravel_700_32: { code: '700 x 32c',   name: '700 x 32c (Endurance)',    mm: 32, min: 55, max: 85, base70: 63, tread: 'finos',   narrow: false },
+                gravel_700_45: { code: '700 x 45c',   name: '700 x 45c (Gravel ancha)', mm: 45, min: 28, max: 60, base70: 34, tread: 'finos',   narrow: false },
+                gravel_700_40: { code: '700 x 40c',   name: '700 x 40c (Gravel)',       mm: 40, min: 32, max: 65, base70: 38, tread: 'finos',   narrow: false },
+                gravel_700_38: { code: '700 x 38c',   name: '700 x 38c (Híbrida)',      mm: 38, min: 35, max: 70, base70: 41, tread: 'finos',   narrow: false },
+                gravel_700_35: { code: '700 x 35c',   name: '700 x 35c (Urbana)',       mm: 35, min: 40, max: 75, base70: 45, tread: 'finos',   narrow: false },
+                gravel_700_32: { code: '700 x 32c',   name: '700 x 32c (Endurance)',    mm: 32, min: 45, max: 85, base70: 52, tread: 'finos',   narrow: false },
 
-                ruta_700_28:   { code: '700 x 28c',   name: '700 x 28c (Ruta / Fija)',  mm: 28, min: 70, max: 100,base70: 78, tread: 'lisa',    narrow: true },
-                ruta_700_25:   { code: '700 x 25c',   name: '700 x 25c (Ruta / Fija)',  mm: 25, min: 80, max: 115,base70: 89, tread: 'lisa',    narrow: true },
-                ruta_700_23:   { code: '700 x 23c',   name: '700 x 23c (Ruta fina)',    mm: 23, min: 85, max: 120,base70: 97, tread: 'lisa',    narrow: true }
+                ruta_700_28:   { code: '700 x 28c',   name: '700 x 28c (Ruta / Fija)',  mm: 28, min: 60, max: 100,base70: 68, tread: 'lisa',    narrow: true },
+                ruta_700_25:   { code: '700 x 25c',   name: '700 x 25c (Ruta / Fija)',  mm: 25, min: 70, max: 115,base70: 78, tread: 'lisa',    narrow: true },
+                ruta_700_23:   { code: '700 x 23c',   name: '700 x 23c (Ruta fina)',    mm: 23, min: 75, max: 120,base70: 86, tread: 'lisa',    narrow: true }
             };
 
             var TREAD_DATA = {
@@ -3239,21 +3242,20 @@
                 cargo: 0,
                 tireKey: 'mtb_29_210',
                 tread: 'grandes',
-                minPsi: 28,
-                maxPsi: 50,
+                minPsi: 22,
+                maxPsi: 45,
                 separate: false,
-                fMin: 28,
-                fMax: 50,
-                rMin: 28,
-                rMax: 50,
+                fMin: 22,
+                fMax: 45,
+                rMin: 22,
+                rMax: 45,
                 fOffset: 0,
                 rOffset: 0,
                 usage: 'ciudad',
                 shift: 'variable',
                 loc: 'espalda',
                 frame: 'delantera',
-                sim: 'ideal',
-                treadSwitchedTire: false
+                sim: 'ideal'
             };
 
             function clamp(val, min, max) {
@@ -3296,24 +3298,18 @@
                 if (isDelivery) {
                     if (state.shift === 'variable') {
                         effectiveCargo = state.cargo * 0.65;
-                        antiPinchRear = state.cargo > 0 ? Math.max(1, Math.round(state.cargo * 0.14)) : 1;
+                        antiPinchRear = state.cargo >= 6 ? Math.min(2, Math.round(state.cargo * 0.12)) : 0;
                     } else {
                         effectiveCargo = state.cargo;
-                        antiPinchRear = state.cargo >= 10 ? 1 : 0;
+                        antiPinchRear = state.cargo >= 10 ? 2 : (state.cargo >= 5 ? 1 : 0);
                     }
+                } else if (state.cargo >= 10 && state.loc === 'caja') {
+                    antiPinchRear = 1;
                 }
 
-                var rearShare = 0.62;
-                var frontShare = 0.38;
-                if (isDelivery) {
-                    if (state.loc === 'caja') {
-                        rearShare = 0.88;
-                        frontShare = 0.12;
-                    } else {
-                        rearShare = 0.75;
-                        frontShare = 0.25;
-                    }
-                }
+                // Reparto real de la carga extra según dónde va la mochila o caja
+                var rearShare = state.loc === 'caja' ? 0.88 : 0.75;
+                var frontShare = 1 - rearShare;
 
                 var peakRearExtra = state.cargo * rearShare;
                 var peakFrontExtra = state.cargo * frontShare;
@@ -3321,35 +3317,41 @@
                 var effFrontExtra = effectiveCargo * frontShare;
                 var totalPeakKg = state.weight + state.cargo;
 
+                // Distribución base del ciclista: 42% adelante / 58% atrás
                 var refRearKg = 70 * 0.58;
                 var refFrontKg = 70 * 0.42;
 
                 var curRearKg = state.weight * 0.58 + effRearExtra;
                 var curFrontKg = state.weight * 0.42 + effFrontExtra;
 
-                var rearFactor = Math.pow(curRearKg / refRearKg, 0.72);
-                var frontFactor = Math.pow(curFrontKg / refFrontKg, 0.72);
+                // Exponente 0.92: responde fielmente tanto a ciclistas livianos como pesados
+                var rearFactor = Math.pow(curRearKg / refRearKg, 0.92);
+                var frontFactor = Math.pow(curFrontKg / refFrontKg, 0.92);
 
                 var usageMult = 1.0;
-                if (state.usage === 'ruta') usageMult = 1.07;
-                else if (state.usage === 'tierra') usageMult = 0.89;
+                if (state.usage === 'ruta') usageMult = 1.06;
+                else if (state.usage === 'tierra') usageMult = 0.88;
                 else if (state.usage === 'reparto') usageMult = 1.02;
 
                 var treadMult = 1.0;
-                if (state.tread === 'lisa') treadMult = 1.03;
+                if (state.tread === 'lisa') treadMult = 1.02;
+                else if (state.tread === 'finos') treadMult = 0.99;
                 else if (state.tread === 'grandes') treadMult = 0.97;
 
                 var frontFrameMult = 1.0;
                 var rearFrameMult = 1.0;
                 if (state.frame === 'rigida') {
                     frontFrameMult = 0.96;
-                    rearFrameMult = 0.98;
+                    rearFrameMult = 0.97;
+                } else if (state.frame === 'delantera') {
+                    frontFrameMult = 1.00;
+                    rearFrameMult = 0.99;
                 } else if (state.frame === 'doble') {
-                    frontFrameMult = 1.02;
-                    rearFrameMult = 1.03;
+                    frontFrameMult = 1.01;
+                    rearFrameMult = 1.01;
                 }
 
-                var rawFront = Math.round(tire.base70 * 0.94 * frontFactor * usageMult * treadMult * frontFrameMult);
+                var rawFront = Math.round(tire.base70 * 0.93 * frontFactor * usageMult * treadMult * frontFrameMult);
                 var rawRear = Math.max(
                     rawFront + 3,
                     Math.round(tire.base70 * 1.04 * rearFactor * usageMult * treadMult * rearFrameMult) + antiPinchRear
@@ -3531,6 +3533,11 @@
                 $('cargoChip').textContent = state.cargo + ' kg';
                 $('cargoSlider').value = state.cargo;
 
+                var cargoLocWrap = $('cargoLocWrap');
+                if (cargoLocWrap) {
+                    cargoLocWrap.style.display = (state.cargo > 0 || state.usage === 'reparto') ? 'block' : 'none';
+                }
+
                 document.querySelectorAll('.btn-cargo').forEach(function (b) {
                     b.classList.toggle('active', Number(b.dataset.cargo) === state.cargo);
                 });
@@ -3624,9 +3631,6 @@
                 });
 
                 var diag = 'Para ' + calc.totalPeakKg + ' kg totales con cubierta ' + tire.code + ' (' + TREAD_DATA[state.tread].label.toLowerCase() + '), inflá ' + calc.frontPsi + ' PSI adelante y ' + calc.rearPsi + ' PSI atrás. ';
-                if (state.treadSwitchedTire) {
-                    diag += 'Ajustamos la medida de referencia a ' + tire.code + ' para que coincida con el dibujo elegido. ';
-                }
                 if (calc.isDelivery) {
                     diag += 'En modo reparto sumamos respaldo atrás para bancar pedidos de hasta ' + state.cargo + ' kg sin pellizcar la cámara en los pozos.';
                 } else if (state.usage === 'tierra') {
@@ -3751,27 +3755,9 @@
                 });
             });
 
-            var DEFAULT_BY_TREAD = {
-                lisa: 'ruta_700_28',
-                surcos: 'paseo_26_2125',
-                finos: 'gravel_700_40',
-                grandes: 'mtb_29_210'
-            };
-
             document.querySelectorAll('.tread-card').forEach(function (card) {
                 card.addEventListener('click', function () {
-                    var tr = card.dataset.tread;
-                    state.tread = tr;
-                    state.treadSwitchedTire = false;
-                    var curTire = TIRES[state.tireKey];
-                    if (!curTire || curTire.tread !== tr) {
-                        var nextKey = DEFAULT_BY_TREAD[tr] || 'mtb_29_210';
-                        var nextTire = TIRES[nextKey];
-                        state.tireKey = nextKey;
-                        $('tireSelect').value = nextKey;
-                        syncAllLimitsToTire(nextTire);
-                        state.treadSwitchedTire = true;
-                    }
+                    state.tread = card.dataset.tread;
                     state.fOffset = 0;
                     state.rOffset = 0;
                     updateUI();
@@ -3784,7 +3770,6 @@
                 if (!tire) return;
                 state.tireKey = key;
                 state.tread = tire.tread;
-                state.treadSwitchedTire = false;
                 syncAllLimitsToTire(tire);
                 state.fOffset = 0;
                 state.rOffset = 0;
@@ -3875,11 +3860,7 @@
 
             document.querySelectorAll('.usage-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    var next = btn.dataset.usage || 'ciudad';
-                    if (next === 'reparto' && state.cargo === 0) {
-                        setCargo(12);
-                    }
-                    state.usage = next;
+                    state.usage = btn.dataset.usage || 'ciudad';
                     state.fOffset = 0;
                     state.rOffset = 0;
                     state.sim = 'ideal';
