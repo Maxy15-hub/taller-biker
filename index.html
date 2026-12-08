@@ -164,6 +164,22 @@
             color: #ffffff !important;
         }
 
+        .btn-gemini-ai {
+            background: linear-gradient(135deg, #8B2CF5 0%, #FF6A00 100%);
+            color: #ffffff !important;
+            font-weight: 800;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 14px rgba(139, 44, 245, 0.35);
+        }
+
+        .btn-gemini-ai:hover, .btn-gemini-ai:active {
+            filter: brightness(1.08);
+            color: #ffffff !important;
+        }
+
         .btn-outline-brand {
             border: 1px solid var(--brand-orange);
             color: var(--brand-orange);
@@ -192,6 +208,19 @@
         .btn-outline-purple:hover {
             background: rgba(139, 44, 245, 0.16);
             color: #ffffff;
+        }
+
+        /* Animación de grabación Gemini IA */
+        .mic-pulse {
+            animation: pulseMic 1.2s infinite;
+            background: #dc2626 !important;
+            color: #ffffff !important;
+        }
+
+        @keyframes pulseMic {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
         }
 
         /* Inputs */
@@ -1394,6 +1423,13 @@
                             <button class="btn btn-sm btn-outline-secondary text-light py-0 px-2" style="font-size:0.82rem;" onclick="limpiarPresupuesto()">Limpiar</button>
                         </div>
                         <div class="card-body">
+                            <!-- BOTÓN ASISTENTE DE VOZ CON GEMINI IA -->
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-gemini-ai w-100" onclick="abrirAsistenteGemini('caja')">
+                                    <i class="fas fa-microphone-alt me-1"></i> ✨ Dictar trabajo con Gemini IA
+                                </button>
+                            </div>
+
                             <div class="mb-2">
                                 <label class="form-label text-muted"><i class="fas fa-exchange-alt me-1"></i> Tipo de documento a generar:</label>
                                 <select id="p_tipo_doc" class="form-select select-tipo-doc" onchange="calcularPresupuestoVivo()">
@@ -1483,9 +1519,14 @@
                                 <div id="receiptPreviewBox" class="receipt-preview-box">Cargá los datos arriba para ver el texto formateado...</div>
                             </div>
 
-                            <!-- BOTÓN DE ENVÍO POR WHATSAPP -->
-                            <div class="mt-3 mb-2">
-                                <button class="btn btn-brand btn-brand-lg w-100" onclick="enviarPorWhatsApp()"><i class="fab fa-whatsapp me-1"></i> Enviar por WhatsApp</button>
+                            <!-- BOTONES DE ENVÍO POR WHATSAPP Y BOLETA VISUAL CON LOGO -->
+                            <div class="row g-2 mt-2 mb-2">
+                                <div class="col-7">
+                                    <button class="btn btn-brand btn-brand-lg w-100 h-100" onclick="enviarPorWhatsApp()"><i class="fab fa-whatsapp me-1"></i> WhatsApp</button>
+                                </div>
+                                <div class="col-5">
+                                    <button class="btn btn-brand-purple w-100 h-100" onclick="generarBoletaVisual()"><i class="fas fa-file-image me-1"></i> Boleta / PDF</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1499,6 +1540,13 @@
                             <button class="btn btn-sm btn-outline-brand py-0 px-2" onclick="limpiarDiagnostico()"><i class="fas fa-eraser me-1"></i> Limpiar</button>
                         </div>
                         <div class="card-body">
+                            <!-- BOTÓN ASISTENTE DE VOZ GEMINI PARA DIAGNÓSTICO -->
+                            <div class="mb-2">
+                                <button type="button" class="btn btn-gemini-ai w-100" onclick="abrirAsistenteGemini('diag')">
+                                    <i class="fas fa-microphone-alt me-1"></i> ✨ Dictar diagnóstico con Gemini IA
+                                </button>
+                            </div>
+
                             <div class="row g-2 mb-2">
                                 <div class="col-6">
                                     <label class="form-label text-muted">Cliente</label>
@@ -1531,9 +1579,76 @@
                 <div class="tab-pane fade" id="historial">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="m-0 fw-bold text-orange"><i class="fas fa-history me-1"></i>Historial por Clientes</h6>
+                        <button class="btn btn-sm btn-outline-brand" onclick="exportarHistorialExcel()"><i class="fas fa-file-excel me-1"></i> Exportar Excel</button>
                     </div>
                     <input type="text" id="searchClientHistory" class="form-control mb-2" placeholder="Buscar cliente por nombre..." onkeyup="renderHistorialClientes()">
                     <div id="historialClientesContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ASISTENTE DE VOZ GEMINI IA -->
+    <div class="modal fade" id="geminiVoiceModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border: 1.5px solid var(--brand-purple);">
+                <div class="modal-header py-2">
+                    <h6 class="modal-title fw-bold" style="color: var(--brand-purple-bright);" id="geminiModalTitle"><i class="fas fa-sparkles me-1"></i>Asistente de Voz Gemini IA</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="detenerGrabacionSiActiva()"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-2" id="geminiModalHint">
+                        Hablá natural como le hablás a un compañero de taller: decí el nombre del cliente, qué bici tiene, los trabajos, repuestos, descuentos o seña. Gemini lo entiende y completa todo solo.
+                    </p>
+
+                    <!-- Botón principal de grabación -->
+                    <div class="text-center my-2">
+                        <button type="button" id="btnRecordGemini" class="btn btn-gemini-ai w-100 py-3" onclick="toggleGrabacionGemini()">
+                            <i class="fas fa-microphone fa-lg me-2"></i> <span id="btnRecordLabel">Tocar para Hablar</span>
+                        </button>
+                        <div id="recordTimerTxt" class="small text-orange fw-bold mt-1" style="display:none;">🔴 Grabando audio... 0s (tocá de nuevo al terminar)</div>
+                    </div>
+
+                    <!-- Caja alternativa por texto -->
+                    <div class="mt-2">
+                        <label class="form-label text-muted small">O escribí / pegá lo que dijo el cliente:</label>
+                        <textarea id="geminiTextInput" class="form-control form-control-sm" rows="3" placeholder="Ej: Cliente Juan, bici Venzo R29, centrado de rueda, cambio de cámara 29 y descuento repartidor..."></textarea>
+                    </div>
+
+                    <div id="geminiStatusBox" class="alert-box mt-2" style="margin-bottom:0;"></div>
+
+                    <!-- Configuración rápida de clave si aún no tiene -->
+                    <div id="geminiQuickKeyBox" class="mt-2 p-2 rounded" style="display:none; background:#0b0b0f; border:1px dashed var(--brand-orange);">
+                        <small class="text-orange fw-bold d-block mb-1">🔑 Activá la comprensión total de Gemini IA (Gratis):</small>
+                        <small class="text-muted d-block mb-2">1. Entrá a <a href="https://aistudio.google.com/apikey" target="_blank" class="text-purple fw-bold">aistudio.google.com/apikey</a><br>2. Tocá <strong>"Create API key"</strong> y copiala.<br>3. Pegala acá abajo una sola vez:</small>
+                        <div class="input-group input-group-sm">
+                            <input type="password" id="quickGeminiKeyInput" class="form-control" placeholder="Pegá tu clave AIzaSy...">
+                            <button class="btn btn-brand" type="button" onclick="guardarClaveGeminiRapida()">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" onclick="detenerGrabacionSiActiva()">Cerrar</button>
+                    <button type="button" id="btnProcessGeminiText" class="btn btn-sm btn-brand px-3" onclick="procesarTextoConGemini()"><i class="fas fa-magic me-1"></i> Procesar Texto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BOLETA VISUAL / PDF CON LOGO -->
+    <div class="modal fade" id="boletaModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h6 class="modal-title text-orange fw-bold"><i class="fas fa-receipt me-1"></i>Boleta / Comprobante Visual</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <canvas id="boletaCanvas" style="max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border-color);"></canvas>
+                </div>
+                <div class="modal-footer py-2 d-flex justify-content-between">
+                    <button type="button" class="btn btn-sm btn-outline-purple" onclick="imprimirBoletaPDF()"><i class="fas fa-print me-1"></i> Guardar PDF</button>
+                    <button type="button" class="btn btn-sm btn-brand px-3" onclick="descargarBoletaPNG()"><i class="fas fa-download me-1"></i> Descargar Imagen</button>
                 </div>
             </div>
         </div>
@@ -1578,13 +1693,27 @@
                         </div>
                     </div>
 
+                    <!-- INTELIGENCIA ARTIFICIAL GEMINI -->
+                    <div class="card mb-2" style="border-color:var(--brand-purple);">
+                        <div class="card-header bg-dark text-purple"><i class="fas fa-sparkles me-1"></i>Motor de Voz Gemini IA</div>
+                        <div class="card-body">
+                            <label class="form-label text-muted">Clave API de Google Gemini (Gratuita)</label>
+                            <input type="password" id="cfg_gemini_key" class="form-control form-control-sm mb-1" placeholder="Pegá tu clave de aistudio.google.com">
+                            <small class="text-muted d-block">Con esta clave el asistente de voz entiende audios largos, modelos de bicis y desglosa todo sin equivocarse.</small>
+                        </div>
+                    </div>
+
                     <div class="card mb-2">
-                        <div class="card-header bg-dark text-orange"><i class="fas fa-store me-1"></i>Datos del Taller / Comprobante</div>
+                        <div class="card-header bg-dark text-orange"><i class="fas fa-store me-1"></i>Datos y Logo del Taller</div>
                         <div class="card-body">
                             <div class="row g-2 mb-2">
                                 <div class="col-12">
                                     <label class="form-label text-muted">Nombre del Taller / Negocio</label>
                                     <input type="text" id="cfg_nombre" class="form-control" value="Taller Biker">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted">Logo del Taller (para Boleta / PDF)</label>
+                                    <input type="file" id="cfg_logo_file" class="form-control form-control-sm" accept="image/*" onchange="cargarLogoArchivo(this)">
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label text-muted">Dirección / Ubicación</label>
@@ -1603,7 +1732,7 @@
                                     <input type="text" id="cfg_ig" class="form-control" value="@tallerbiker_">
                                 </div>
                             </div>
-                            <button class="btn btn-sm btn-brand w-100 mt-1" onclick="guardarConfigTaller()"><i class="fas fa-save me-1"></i> Guardar Datos del Taller</button>
+                            <button class="btn btn-sm btn-brand w-100 mt-1" onclick="guardarConfigTaller()"><i class="fas fa-save me-1"></i> Guardar Datos y Clave IA</button>
                         </div>
                     </div>
 
@@ -1880,7 +2009,7 @@
                         <button type="button" class="btn-cargo" data-cargo="15">Tope cargado<br><strong>15 kg</strong></button>
                     </div>
 
-                    <!-- Ubicación de la carga (visible siempre que cargues peso extra o uses modo reparto) -->
+                    <!-- Ubicación de la carga -->
                     <div id="cargoLocWrap" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
                         <span class="mini-lbl" style="margin-top:0;">¿Dónde llevás ese peso extra?</span>
                         <div class="options-grid">
@@ -2212,7 +2341,7 @@
     </div>
 
     <!-- Toast de confirmación -->
-    <div id="toast" class="toast-psi" role="status" aria-live="polite">¡Resumen en PSI copiado para WhatsApp!</div>
+    <div id="toast" class="toast-psi" role="status" aria-live="polite">¡Listo!</div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -2291,7 +2420,9 @@
             direccion: "Pablo Pizzurno 746 (Florencio Varela - Zona Sur)",
             telefono: "11 2497-0838",
             alias: "44807980.mp",
-            ig: "@tallerbiker_"
+            ig: "@tallerbiker_",
+            geminiApiKey: "",
+            logoDataUrl: ""
         };
 
         let presets = JSON.parse(localStorage.getItem('tb_presets')) || [
@@ -2396,7 +2527,7 @@
                     if (data.repuestosGuardados) repuestosGuardados = data.repuestosGuardados;
                     if (data.presetsDescuentos) presetsDescuentos = data.presetsDescuentos;
                     if (data.historialComprobantes) historialComprobantes = data.historialComprobantes;
-                    if (data.configTaller) configTaller = data.configTaller;
+                    if (data.configTaller) configTaller = Object.assign({}, configTaller, data.configTaller);
 
                     saveData();
                     cargarInputsConfig();
@@ -2466,9 +2597,34 @@
             document.getElementById('cfg_telefono').value = configTaller.telefono;
             document.getElementById('cfg_alias').value = configTaller.alias;
             document.getElementById('cfg_ig').value = configTaller.ig;
+            if (document.getElementById('cfg_gemini_key')) {
+                document.getElementById('cfg_gemini_key').value = configTaller.geminiApiKey || '';
+            }
             document.getElementById('appTitleHeader').innerHTML = `<i class="fas fa-tools me-1"></i>${configTaller.nombre}`;
             var topEl = document.getElementById('topShopName');
             if (topEl) topEl.innerHTML = `<i class="fas fa-tools"></i> ${configTaller.nombre}`;
+        }
+
+        function cargarLogoArchivo(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 220;
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    configTaller.logoDataUrl = canvas.toDataURL('image/png');
+                    saveData();
+                    mostrarToastGeneral("¡Logo cargado para la boleta!");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function guardarConfigTaller() {
@@ -2477,12 +2633,478 @@
             configTaller.telefono = document.getElementById('cfg_telefono').value || "";
             configTaller.alias = document.getElementById('cfg_alias').value || "";
             configTaller.ig = document.getElementById('cfg_ig').value || "";
+            const keyEl = document.getElementById('cfg_gemini_key');
+            if (keyEl) configTaller.geminiApiKey = keyEl.value.trim();
 
             saveData();
             cargarInputsConfig();
             calcularPresupuestoVivo();
             generarDiagnosticoTexto();
-            alert("¡Datos del taller guardados correctamente!");
+            alert("¡Datos y configuración guardados correctamente!");
+        }
+
+        function mostrarToastGeneral(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        // =========================================================================
+        // ASISTENTE DE VOZ INTELIGENTE CON GEMINI IA (AUDIO REAL + CONTEXTO TALLER)
+        // =========================================================================
+        let geminiMode = 'caja'; // 'caja' o 'diag'
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecordingGemini = false;
+        let recordInterval = null;
+        let recordSeconds = 0;
+
+        function abrirAsistenteGemini(modo) {
+            geminiMode = modo || 'caja';
+            document.getElementById('geminiTextInput').value = '';
+            const statusBox = document.getElementById('geminiStatusBox');
+            statusBox.className = 'alert-box mt-2';
+            statusBox.style.display = 'none';
+
+            const keyBox = document.getElementById('geminiQuickKeyBox');
+            keyBox.style.display = configTaller.geminiApiKey ? 'none' : 'block';
+
+            if (geminiMode === 'diag') {
+                document.getElementById('geminiModalTitle').innerHTML = '<i class="fas fa-sparkles me-1"></i>Diagnóstico por Voz con Gemini IA';
+                document.getElementById('geminiModalHint').textContent = 'Contale a Gemini el nombre del cliente, el modelo de bici y todo lo que le revisaste o tiene gastado. Lo arma prolijo para el cliente.';
+            } else {
+                document.getElementById('geminiModalTitle').innerHTML = '<i class="fas fa-sparkles me-1"></i>Asistente de Voz Gemini IA';
+                document.getElementById('geminiModalHint').textContent = 'Hablá natural: decí cliente, modelo de bici, trabajos, repuestos, descuentos o seña. Gemini lo entiende y completa todo solo.';
+            }
+
+            new bootstrap.Modal(document.getElementById('geminiVoiceModal')).show();
+        }
+
+        function guardarClaveGeminiRapida() {
+            const val = document.getElementById('quickGeminiKeyInput').value.trim();
+            if (!val) {
+                alert("Pegá tu clave API de Gemini primero.");
+                return;
+            }
+            configTaller.geminiApiKey = val;
+            if (document.getElementById('cfg_gemini_key')) {
+                document.getElementById('cfg_gemini_key').value = val;
+            }
+            saveData();
+            document.getElementById('geminiQuickKeyBox').style.display = 'none';
+            mostrarToastGeneral("¡Gemini IA activado y sincronizado!");
+        }
+
+        function detenerGrabacionSiActiva() {
+            if (isRecordingGemini && mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            isRecordingGemini = false;
+            clearInterval(recordInterval);
+            const btn = document.getElementById('btnRecordGemini');
+            if (btn) btn.classList.remove('mic-pulse');
+            const lbl = document.getElementById('btnRecordLabel');
+            if (lbl) lbl.textContent = 'Tocar para Hablar';
+            const timer = document.getElementById('recordTimerTxt');
+            if (timer) timer.style.display = 'none';
+        }
+
+        async function toggleGrabacionGemini() {
+            if (isRecordingGemini) {
+                detenerGrabacionSiActiva();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                mostrarEstadoGemini('error', 'Tu navegador no permite grabar micrófono directo. Escribí o usá el micrófono del teclado en la caja de abajo.');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                let mimeType = '';
+                if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
+                else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
+                else if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+
+                mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const finalMime = mediaRecorder.mimeType || 'audio/webm';
+                    const blob = new Blob(audioChunks, { type: finalMime });
+                    enviarAudioAGemini(blob, finalMime);
+                };
+
+                mediaRecorder.start();
+                isRecordingGemini = true;
+                recordSeconds = 0;
+
+                const btn = document.getElementById('btnRecordGemini');
+                btn.classList.add('mic-pulse');
+                document.getElementById('btnRecordLabel').textContent = '⏹️ Listo, procesar con Gemini IA';
+                const timer = document.getElementById('recordTimerTxt');
+                timer.style.display = 'block';
+                timer.textContent = '🔴 Grabando audio... 0s (tocá de nuevo al terminar)';
+
+                recordInterval = setInterval(() => {
+                    recordSeconds++;
+                    timer.textContent = `🔴 Grabando audio... ${recordSeconds}s (tocá de nuevo al terminar)`;
+                }, 1000);
+            } catch (err) {
+                mostrarEstadoGemini('error', 'No se pudo acceder al micrófono. Verificá los permisos o usá la caja de texto de abajo.');
+            }
+        }
+
+        function mostrarEstadoGemini(tipo, htmlMsg) {
+            const box = document.getElementById('geminiStatusBox');
+            box.style.display = 'block';
+            box.className = 'alert-box mt-2 show ' + (tipo === 'error' ? 'alert-red' : 'alert-amber');
+            box.innerHTML = htmlMsg;
+        }
+
+        function enviarAudioAGemini(blob, mimeType) {
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                const base64Data = reader.result.split(',')[1];
+                llamarGeminiIA({
+                    audioBase64: base64Data,
+                    audioMime: mimeType.split(';')[0],
+                    textoExtra: document.getElementById('geminiTextInput').value.trim()
+                });
+            };
+            reader.readAsDataURL(blob);
+        }
+
+        function procesarTextoConGemini() {
+            const txt = document.getElementById('geminiTextInput').value.trim();
+            if (!txt) {
+                alert("Grabá un audio o escribí lo que querés cargar.");
+                return;
+            }
+            llamarGeminiIA({ textoExtra: txt });
+        }
+
+        async function llamarGeminiIA({ audioBase64 = null, audioMime = 'audio/webm', textoExtra = '' }) {
+            const apiKey = (configTaller.geminiApiKey || '').trim() || firebaseConfig.apiKey;
+            mostrarEstadoGemini('info', '<i class="fas fa-spinner fa-spin me-1"></i> <strong>Gemini IA está escuchando y desglosando todo...</strong>');
+
+            const promptSistema = `Sos el asistente experto de "${configTaller.nombre}", un taller mecánico de bicicletas en Argentina.
+El mecánico te va a hablar o escribir de manera informal contando un trabajo o diagnóstico. Tu trabajo es entender todo con precisión (modelos de bicicletas como Venzo, Raleigh, Olmo, Topmega, SLP, rodados 26/27.5/29/700c, repuestos y servicios) y devolver ÚNICAMENTE un JSON válido sin bloques markdown.
+
+Tarifario oficial de Mano de Obra del taller (usá el nombre y precio exacto de esta lista si el mecánico menciona alguno de estos trabajos y no aclaró otro precio):
+${JSON.stringify(presets)}
+
+Memoria de Repuestos del taller (usá el precio guardado si no mencionó otro):
+${JSON.stringify(repuestosGuardados)}
+
+Catálogo de Descuentos del taller:
+${JSON.stringify(presetsDescuentos)}
+
+Devolvé exactamente este esquema JSON:
+{
+  "tipo_doc": "presupuesto" o "comprobante",
+  "cliente": "Nombre del cliente o vacío si no lo dijo",
+  "bici": "Marca, modelo y rodado de la bicicleta",
+  "servicios": [ { "nombre": "Nombre del servicio", "cant": 1, "precio": 0 } ],
+  "repuestos": [ { "nombre": "Nombre del repuesto", "cant": 1, "precio": 0 } ],
+  "descuento_nombre": "Nombre del descuento si aplica o vacío",
+  "descuento_monto": 0,
+  "adelanto_monto": 0,
+  "diagnostico_texto": "Informe técnico claro, amable y ordenado en viñetas dirigido al cliente explicando las fallas detectadas y recomendaciones (completar especialmente si el mecánico relata problemas o revisión técnica)."
+}`;
+
+            const parts = [{ text: promptSistema }];
+            if (textoExtra) parts.push({ text: "Nota del mecánico: " + textoExtra });
+            if (audioBase64) parts.push({ inlineData: { mimeType: audioMime, data: audioBase64 } });
+
+            try {
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            temperature: 0.15
+                        }
+                    })
+                });
+
+                if (!resp.ok) {
+                    throw new Error("API_KEY_REQUIRED");
+                }
+
+                const data = await resp.json();
+                const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+                const parsed = JSON.parse(rawJson);
+
+                aplicarResultadoGemini(parsed);
+
+                const modalEl = document.getElementById('geminiVoiceModal');
+                const modalObj = bootstrap.Modal.getInstance(modalEl);
+                if (modalObj) modalObj.hide();
+                mostrarToastGeneral("✨ ¡Gemini IA completó todo el trabajo!");
+            } catch (err) {
+                if (!configTaller.geminiApiKey) {
+                    document.getElementById('geminiQuickKeyBox').style.display = 'block';
+                    mostrarEstadoGemini('error', '⚠️ Pegá tu clave gratuita de <strong>Gemini IA</strong> abajo para activar el reconocimiento inteligente de voz.');
+                } else {
+                    mostrarEstadoGemini('error', '⚠️ No se pudo conectar con Gemini IA. Revisá tu conexión a internet o que tu clave en Configuración sea válida.');
+                }
+            }
+        }
+
+        function aplicarResultadoGemini(res) {
+            if (!res) return;
+
+            if (geminiMode === 'diag') {
+                if (res.cliente) document.getElementById('d_cliente').value = res.cliente;
+                if (res.bici) document.getElementById('d_bici').value = res.bici;
+                if (res.diagnostico_texto) document.getElementById('d_hallazgos').value = res.diagnostico_texto;
+                generarDiagnosticoTexto();
+                return;
+            }
+
+            // Modo Caja / Doc
+            if (res.tipo_doc === 'comprobante' || res.tipo_doc === 'presupuesto') {
+                document.getElementById('p_tipo_doc').value = res.tipo_doc;
+            }
+            if (res.cliente) document.getElementById('p_cliente').value = res.cliente;
+            if (res.bici) document.getElementById('p_bici').value = res.bici;
+
+            if (Array.isArray(res.servicios) && res.servicios.length > 0) {
+                document.getElementById('serviciosList').innerHTML = '';
+                res.servicios.forEach(s => {
+                    addServicioRow(s.nombre || '', Number(s.precio) || 0, Number(s.cant) || 1);
+                });
+            }
+
+            if (Array.isArray(res.repuestos) && res.repuestos.length > 0) {
+                document.getElementById('repuestosList').innerHTML = '';
+                res.repuestos.forEach(r => {
+                    addRepuestoRow(r.nombre || '', Number(r.precio) || 0, Number(r.cant) || 1);
+                });
+            }
+
+            if (res.descuento_nombre) document.getElementById('p_descuento_nombre').value = res.descuento_nombre;
+            if (Number(res.descuento_monto) > 0) document.getElementById('p_descuento_monto').value = Number(res.descuento_monto);
+            if (Number(res.adelanto_monto) > 0) document.getElementById('p_adelanto_monto').value = Number(res.adelanto_monto);
+
+            // Si también relató fallas técnicas, las dejamos cargadas en Diagnóstico por si quiere enviarlo
+            if (res.diagnostico_texto) {
+                if (res.cliente && !document.getElementById('d_cliente').value) document.getElementById('d_cliente').value = res.cliente;
+                if (res.bici && !document.getElementById('d_bici').value) document.getElementById('d_bici').value = res.bici;
+                document.getElementById('d_hallazgos').value = res.diagnostico_texto;
+                generarDiagnosticoTexto();
+            }
+
+            calcularPresupuestoVivo();
+        }
+
+        // =========================================================================
+        // GENERADOR DE BOLETA VISUAL / PDF CON LOGO DEL TALLER
+        // =========================================================================
+        function generarBoletaVisual() {
+            const datos = construirTextoComprobante();
+            const canvas = document.getElementById('boletaCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const servicios = obtenerServiciosActuales().filter(s => s.nombre);
+            const repuestos = obtenerRepuestosActuales().filter(r => r.nombre);
+
+            const lineHeight = 26;
+            const dynamicHeight = 470 + (servicios.length + repuestos.length) * lineHeight;
+            canvas.width = 640;
+            canvas.height = Math.max(580, dynamicHeight);
+
+            // Fondo oscuro profesional Taller Biker
+            ctx.fillStyle = '#070707';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Marco tarjeta
+            ctx.fillStyle = '#111116';
+            ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
+            ctx.strokeStyle = '#FF9800';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+            const dibujarContenido = (logoImg) => {
+                let y = 55;
+                if (logoImg) {
+                    ctx.drawImage(logoImg, 45, 36, 68, 68);
+                }
+
+                const textStartX = logoImg ? 130 : 45;
+                ctx.fillStyle = '#FF9800';
+                ctx.font = 'bold 28px sans-serif';
+                ctx.fillText(configTaller.nombre.toUpperCase(), textStartX, y + 8);
+
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '15px sans-serif';
+                ctx.fillText((configTaller.direccion || '') + ' | ' + (configTaller.ig || ''), textStartX, y + 34);
+
+                y = 128;
+                ctx.strokeStyle = '#24242e';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(canvas.width - 45, y); ctx.stroke();
+
+                y += 32;
+                const tipoDoc = document.getElementById('p_tipo_doc').value;
+                ctx.fillStyle = tipoDoc === 'comprobante' ? '#FF9800' : '#B37DFF';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText(tipoDoc === 'comprobante' ? 'COMPROBANTE DE PAGO Y ENTREGA' : 'PRESUPUESTO ESTIMADO', 45, y);
+
+                y += 28;
+                ctx.fillStyle = '#f3f4f6';
+                ctx.font = '17px sans-serif';
+                ctx.fillText(`Cliente: ${datos.cliente}   |   Fecha: ${datos.fecha}`, 45, y);
+                y += 24;
+                ctx.fillText(`Bicicleta: ${datos.bici}`, 45, y);
+
+                y += 24;
+                ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(canvas.width - 45, y); ctx.stroke();
+
+                // Mano de obra
+                y += 30;
+                ctx.fillStyle = '#FF9800';
+                ctx.font = 'bold 17px sans-serif';
+                ctx.fillText('MANO DE OBRA / SERVICIOS', 45, y);
+                y += 24;
+                ctx.fillStyle = '#f3f4f6';
+                ctx.font = '16px sans-serif';
+                if (servicios.length === 0) {
+                    ctx.fillText('• Servicio general', 55, y);
+                    y += lineHeight;
+                } else {
+                    servicios.forEach(s => {
+                        const sub = (parseInt(s.cant) || 1) * (parseFloat(s.precio) || 0);
+                        ctx.fillText(`• ${s.nombre} (x${s.cant || 1})`, 55, y);
+                        ctx.fillText(`$${sub.toLocaleString()}`, canvas.width - 150, y);
+                        y += lineHeight;
+                    });
+                }
+
+                // Repuestos
+                y += 12;
+                ctx.fillStyle = '#B37DFF';
+                ctx.font = 'bold 17px sans-serif';
+                ctx.fillText('REPUESTOS / MATERIALES', 45, y);
+                y += 24;
+                ctx.fillStyle = '#f3f4f6';
+                ctx.font = '16px sans-serif';
+                if (repuestos.length === 0) {
+                    ctx.fillText('• Sin repuestos adicionales', 55, y);
+                    y += lineHeight;
+                } else {
+                    repuestos.forEach(r => {
+                        const sub = (parseInt(r.cant) || 1) * (parseFloat(r.precio) || 0);
+                        ctx.fillText(`• ${r.nombre} (x${r.cant || 1})`, 55, y);
+                        ctx.fillText(`$${sub.toLocaleString()}`, canvas.width - 150, y);
+                        y += lineHeight;
+                    });
+                }
+
+                y += 14;
+                ctx.beginPath(); ctx.moveTo(45, y); ctx.lineTo(canvas.width - 45, y); ctx.stroke();
+                y += 32;
+
+                if (datos.descuento > 0) {
+                    ctx.fillStyle = '#B37DFF';
+                    ctx.font = '16px sans-serif';
+                    ctx.fillText(`Descuento aplicado: -$${datos.descuento.toLocaleString()}`, 45, y);
+                    y += 26;
+                }
+
+                ctx.fillStyle = '#FF9800';
+                ctx.font = 'bold 26px sans-serif';
+                ctx.fillText(`TOTAL: $${datos.total.toLocaleString()}`, 45, y);
+
+                if (datos.adelanto > 0) {
+                    y += 28;
+                    ctx.fillStyle = '#B37DFF';
+                    ctx.font = 'bold 18px sans-serif';
+                    ctx.fillText(`Seña: -$${datos.adelanto.toLocaleString()}  |  RESTA: $${datos.resta.toLocaleString()}`, 45, y);
+                }
+
+                y += 34;
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '14px sans-serif';
+                ctx.fillText(`Alias MP: ${configTaller.alias || '-'}  |  WhatsApp: ${configTaller.telefono || '-'}`, 45, y);
+
+                new bootstrap.Modal(document.getElementById('boletaModal')).show();
+            };
+
+            if (configTaller.logoDataUrl) {
+                const img = new Image();
+                img.onload = () => dibujarContenido(img);
+                img.onerror = () => dibujarContenido(null);
+                img.src = configTaller.logoDataUrl;
+            } else {
+                dibujarContenido(null);
+            }
+        }
+
+        function descargarBoletaPNG() {
+            const canvas = document.getElementById('boletaCanvas');
+            const link = document.createElement('a');
+            const cliente = (document.getElementById('p_cliente').value || 'cliente').replace(/\s+/g, '_');
+            link.download = `Boleta_${configTaller.nombre.replace(/\s+/g, '_')}_${cliente}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function imprimirBoletaPDF() {
+            const canvas = document.getElementById('boletaCanvas');
+            const dataUrl = canvas.toDataURL('image/png');
+            const win = window.open('', '_blank');
+            if (!win) {
+                alert("Habilitá las ventanas emergentes para guardar como PDF.");
+                return;
+            }
+            win.document.write(`<html><head><title>Boleta ${configTaller.nombre}</title></head><body style="margin:0;display:flex;justify-content:center;align-items:center;background:#fff;"><img src="${dataUrl}" style="max-width:100%;height:auto;" onload="window.print();window.close();"></body></html>`);
+            win.document.close();
+        }
+
+        // =========================================================================
+        // EXPORTAR HISTORIAL A EXCEL (.CSV CON BOM UTF-8)
+        // =========================================================================
+        function exportarHistorialExcel() {
+            if (!historialComprobantes || historialComprobantes.length === 0) {
+                alert("No hay registros en el historial para exportar.");
+                return;
+            }
+
+            const encabezados = ['Fecha', 'Tipo', 'Cliente', 'Bicicleta', 'Descuento', 'Adelanto / Seña', 'Total'];
+            const filas = historialComprobantes.map(h => {
+                const tipo = h.tipoRegistro === 'diagnostico' ? 'Diagnóstico' : (h.tipoDoc === 'comprobante' ? 'Comprobante' : 'Presupuesto');
+                return [
+                    `"${(h.fecha || '').replace(/"/g, '""')}"`,
+                    `"${tipo}"`,
+                    `"${(h.cliente || '').replace(/"/g, '""')}"`,
+                    `"${(h.bici || '').replace(/"/g, '""')}"`,
+                    Number(h.descuentoMonto) || 0,
+                    Number(h.adelantoMonto) || 0,
+                    Number(h.total) || 0
+                ].join(';');
+            });
+
+            const csvContent = '\uFEFF' + [encabezados.join(';'), ...filas].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Historial_${configTaller.nombre.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            mostrarToastGeneral("📊 ¡Planilla Excel descargada!");
         }
 
         function addServicioRow(nombre = '', precio = '', cantidad = 1) {
@@ -3307,7 +3929,6 @@
                     antiPinchRear = 1;
                 }
 
-                // Reparto real de la carga extra según dónde va la mochila o caja
                 var rearShare = state.loc === 'caja' ? 0.88 : 0.75;
                 var frontShare = 1 - rearShare;
 
@@ -3317,14 +3938,12 @@
                 var effFrontExtra = effectiveCargo * frontShare;
                 var totalPeakKg = state.weight + state.cargo;
 
-                // Distribución base del ciclista: 42% adelante / 58% atrás
                 var refRearKg = 70 * 0.58;
                 var refFrontKg = 70 * 0.42;
 
                 var curRearKg = state.weight * 0.58 + effRearExtra;
                 var curFrontKg = state.weight * 0.42 + effFrontExtra;
 
-                // Exponente 0.92: responde fielmente tanto a ciclistas livianos como pesados
                 var rearFactor = Math.pow(curRearKg / refRearKg, 0.92);
                 var frontFactor = Math.pow(curFrontKg / refFrontKg, 0.92);
 
@@ -3667,11 +4286,7 @@
             }
 
             function mostrarToastCopiado() {
-                var toast = $('toast');
-                toast.classList.add('show');
-                setTimeout(function () {
-                    toast.classList.remove('show');
-                }, 2400);
+                mostrarToastGeneral('¡Resumen en PSI copiado para WhatsApp!');
             }
 
             function copiarAlPortapapeles(texto) {
