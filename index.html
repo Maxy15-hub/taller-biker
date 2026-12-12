@@ -1542,7 +1542,6 @@
             tabActivaActual = tab;
             const fab = document.getElementById('fabVoiceBtn');
             if (!fab) return;
-            // El micrófono queda activo ÚNICAMENTE en la pestaña Diagnóstico
             if (tab === 'diag') {
                 fab.style.display = 'flex';
             } else {
@@ -1798,32 +1797,37 @@
         function abrirBoletaVisual() {
             const d = obtenerResumenCaja();
             const titulo = d.tipoDoc === 'presupuesto' ? 'PRESUPUESTO ESTIMADO' : 'COMPROBANTE DE SERVICIO';
-            const rowsServicios = d.servicios.map(s => `<div class="d-flex justify-content-between py-1 border-bottom border-secondary"><span>${s.nombre}${s.cant > 1 ? ' x' + s.cant : ''}</span><strong>${formatARS(s.subtotal)}</strong></div>`).join('');
-            const rowsRepuestos = d.repuestos.map(r => `<div class="d-flex justify-content-between py-1 border-bottom border-secondary"><span>${r.nombre}${r.cant > 1 ? ' x' + r.cant : ''}</span><strong>${formatARS(r.subtotal)}</strong></div>`).join('');
+            const rowsServicios = d.servicios.map(s => `<div class="d-flex justify-content-between py-1" style="border-bottom:1px solid #282834; color:#f4f4f6;"><span>${s.nombre}${s.cant > 1 ? ' x' + s.cant : ''}</span><strong style="color:#ffffff;">${formatARS(s.subtotal)}</strong></div>`).join('');
+            const rowsRepuestos = d.repuestos.map(r => `<div class="d-flex justify-content-between py-1" style="border-bottom:1px solid #282834; color:#f4f4f6;"><span>${r.nombre}${r.cant > 1 ? ' x' + r.cant : ''}</span><strong style="color:#ffffff;">${formatARS(r.subtotal)}</strong></div>`).join('');
 
             document.getElementById('boletaVisualContent').innerHTML = `
                 <div id="boletaVisualCard" style="background:#070707; border:2px solid #FF9800; border-radius:14px; padding:16px; color:#f4f4f6;">
                     <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3" style="border-color:#282834 !important;">
                         <div>
                             <div style="font-weight:900; font-size:1.2rem; color:#FF9800;">🚲 ${configTaller.nombre.toUpperCase()}</div>
-                            <div style="font-size:0.75rem; color:#9ca3af;">${configTaller.direccion}</div>
+                            <div style="font-size:0.78rem; color:#d1d5db;">${configTaller.direccion}</div>
                         </div>
-                        <span class="badge" style="background:#8B2CF5;">${titulo}</span>
+                        <span class="badge" style="background:#8B2CF5; color:#ffffff;">${titulo}</span>
                     </div>
-                    <div class="row small mb-3">
-                        <div class="col-6"><strong>Cliente:</strong> ${d.cliente}</div>
-                        <div class="col-6 text-end"><strong>Fecha:</strong> ${d.fecha}</div>
-                        <div class="col-12 mt-1"><strong>Bicicleta:</strong> ${d.bici}</div>
+                    <div class="row small mb-3" style="color:#f4f4f6;">
+                        <div class="col-6"><strong>Cliente:</strong> <span style="color:#ffffff;">${d.cliente}</span></div>
+                        <div class="col-6 text-end"><strong>Fecha:</strong> <span style="color:#ffffff;">${d.fecha}</span></div>
+                        <div class="col-12 mt-1"><strong>Bicicleta:</strong> <span style="color:#ffffff;">${d.bici}</span></div>
                     </div>
                     ${d.repuestos.length ? `<div class="small fw-bold mb-1" style="color:#B37DFF;">MATERIALES / REPUESTOS</div><div class="small mb-3">${rowsRepuestos}</div>` : ''}
                     ${d.servicios.length ? `<div class="small fw-bold mb-1" style="color:#FF9800;">MANO DE OBRA</div><div class="small mb-3">${rowsServicios}</div>` : ''}
-                    <div class="p-2 rounded" style="background:#111116; border-left:4px solid #FF9800;">
+                    <div class="p-2 rounded" style="background:#111116; border-left:4px solid #FF9800; color:#f4f4f6;">
                         ${d.descuento > 0 ? `<div class="d-flex justify-content-between small" style="color:#B37DFF;"><span>${d.descNombre}:</span><span>-${formatARS(d.descuento)}</span></div>` : ''}
                         <div class="d-flex justify-content-between fw-bold fs-5" style="color:#FF9800;"><span>TOTAL:</span><span>${formatARS(d.total)}</span></div>
-                        ${d.adelanto > 0 ? `<div class="d-flex justify-content-between small mt-1"><span>Seña: ${formatARS(d.adelanto)}</span><span>Resta: ${formatARS(d.resta)}</span></div>` : ''}
+                        ${d.adelanto > 0 ? `<div class="d-flex justify-content-between small mt-1" style="color:#e5e7eb;"><span>Seña: <strong style="color:#ffffff;">${formatARS(d.adelanto)}</strong></span><span>Resta: <strong style="color:#FFB74D;">${formatARS(d.resta)}</strong></span></div>` : ''}
                     </div>
-                    <div class="text-center small text-muted mt-3">
-                        Alias MP: <strong class="text-light">${configTaller.alias}</strong> | WhatsApp: ${configTaller.telefono} | ${configTaller.ig}
+                    <div class="mt-3 pt-2 text-center" style="border-top: 1px solid #282834; font-size: 0.82rem; color: #e5e7eb; line-height: 1.55;">
+                        <div>
+                            <span style="color: #FFB74D; font-weight: 700;">Alias:</span> <strong style="color: #ffffff; letter-spacing: 0.3px;">${configTaller.alias}</strong>
+                        </div>
+                        <div style="color: #f4f4f6;">
+                            <span style="color: #d1d5db;">WhatsApp:</span> <strong style="color: #ffffff;">${configTaller.telefono}</strong> <span style="color: #9ca3af;">|</span> <span style="color: #e5e7eb;">${configTaller.ig}</span>
+                        </div>
                     </div>
                 </div>
             `;
@@ -2453,24 +2457,20 @@
         function formatearDiagnosticoProfesional(textoCrudo) {
             if (!textoCrudo || !textoCrudo.trim()) return "";
 
-            // 1. Quitar encabezado de cliente/bici/servicio si lo dictó al principio
             let sinIntro = textoCrudo
                 .replace(/^(?:cliente\s+)?[a-záéíóúñü]+(?:\s+[a-záéíóúñü]+)?\s*(?:trae|trajo|tiene|vino\s+con)?\s*(?:una\s+|un\s+|la\s+)?(?:bici\s+|bicicleta\s+)?(?:venzo|benzon|benson|venso|vairo|bairo|raleigh|top\s*mega|olmo|firebird|slp|aurora|gt|trek|giant|scott|playera|inglesa|ruta|fixie|mtb|bmx|gravel)?\s*(?:rodado\s*|r\s*)?(?:29|27\.5|27,5|26|24|20|16|12|28|700)?\s*[,.\-]?\s*/i, "")
                 .replace(/\bservicio\s+(?:completo|b[aá]sico)\b[,.\s]*/gi, " ");
 
-            // 2. Limpiar muletillas habituales del habla
             let limpio = (sinIntro.trim() || textoCrudo)
                 .replace(/\b(che|viste|este+|eh+|o sea|digamos|tipo|medio|re|como que|bueno|mir[aá]|fijate)\b/gi, " ")
                 .replace(/\s+/g, " ")
                 .trim();
 
-            // 3. Separar ideas dictadas de corrido
             const fragmentos = limpio
                 .split(/(?:[.,;]+|\s+(?:y\s+tambi[eé]n|tambi[eé]n|adem[aá]s|por otro lado|despu[eé]s|y\s+(?=la|el|los|las|tiene|hay|falta|hace|está|están))\s+)/i)
                 .map(f => f.replace(/^(?:que\s+|tiene\s+|hay\s+que\s+)/i, "").trim())
                 .filter(f => f.length > 2);
 
-            // 4. Normalizar términos coloquiales a lenguaje técnico de taller
             const normalizarFrase = (frase) => {
                 let t = frase.charAt(0).toUpperCase() + frase.slice(1);
                 t = t
@@ -2495,7 +2495,6 @@
                 return `• ${t}`;
             };
 
-            // 5. Agrupar por sistema de la bicicleta
             const secciones = {
                 "Transmisión": [],
                 "Sistema de Frenos": [],
@@ -2519,7 +2518,6 @@
                 }
             });
 
-            // 6. Armar el informe técnico ordenado
             const resultado = [];
             for (const [titulo, items] of Object.entries(secciones)) {
                 if (items.length > 0) {
