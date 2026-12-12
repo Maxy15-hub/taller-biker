@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
+    <!-- html2canvas para Boleta Visual en PNG de Alta Resolución -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <!-- Firebase SDKs Compat -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -593,7 +596,7 @@
             accent-color: var(--brand-orange);
         }
 
-        /* BOTÓN FLOTANTE DE VOZ DISCRETO */
+        /* BOTÓN FLOTANTE DE VOZ (SOLO ACTIVO EN DIAGNÓSTICO) */
         .fab-voice-tb {
             position: fixed;
             bottom: 20px;
@@ -605,18 +608,12 @@
             color: #070707;
             border: 2px solid #070707;
             box-shadow: 0 6px 20px rgba(255, 152, 0, 0.45);
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
             font-size: 1.25rem;
             z-index: 1020;
             cursor: pointer;
-        }
-
-        .fab-voice-tb.diag-mode {
-            background: var(--brand-violet);
-            color: #ffffff;
-            box-shadow: 0 6px 20px rgba(139, 44, 245, 0.5);
         }
 
         /* MODALES OSCUROS */
@@ -633,13 +630,6 @@
 
         .btn-close-white {
             filter: invert(1);
-        }
-
-        /* BOLETA IMPRIMIBLE / VISUAL */
-        @media print {
-            body * { visibility: hidden; }
-            #modalBoletaVisual, #modalBoletaVisual * { visibility: visible; }
-            #modalBoletaVisual { position: absolute; left: 0; top: 0; width: 100%; }
         }
     </style>
 </head>
@@ -703,17 +693,14 @@
 
             <div class="tab-content" id="mainTabsContent">
                 <!-- =====================================================
-                     1. CAJA / DOC (PRESUPUESTO Y COMPROBANTE)
+                     1. CAJA / DOC (PRESUPUESTO Y COMPROBANTE - SIN MICRÓFONO)
                      ===================================================== -->
                 <div class="tab-pane fade show active" id="presupuesto" role="tabpanel">
                     <div class="card-tb">
                         <div class="card-tb-header">
                             <span style="color: var(--brand-orange);"><i class="fas fa-receipt me-2"></i>Documento de Taller</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-violet py-1 px-2" style="font-size:0.75rem;" onclick="abrirModalVoz('presupuesto')">
-                                    <i class="fas fa-microphone me-1"></i> Dictar
-                                </button>
-                                <button class="btn btn-sm btn-outline-orange py-1 px-2" style="font-size:0.75rem;" onclick="limpiarCajaDoc()">
+                                <button class="btn btn-sm btn-outline-orange py-1 px-2" style="font-size:0.75rem;" onclick="limpiarCajaDoc()" title="Limpiar planilla">
                                     <i class="fas fa-eraser"></i>
                                 </button>
                             </div>
@@ -866,7 +853,7 @@
                         <div class="card-tb-header">
                             <span style="color: var(--brand-orange);"><i class="fas fa-stethoscope me-2"></i>Diagnóstico y Orden de Servicio</span>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-violet py-1 px-2" style="font-size:0.75rem;" onclick="abrirModalVoz('diag')">
+                                <button class="btn btn-sm btn-outline-violet py-1 px-2" style="font-size:0.75rem;" onclick="abrirModalVozDiagnostico()">
                                     <i class="fas fa-microphone me-1"></i> Dictar
                                 </button>
                                 <button class="btn btn-sm btn-outline-orange py-1 px-2" style="font-size:0.75rem;" onclick="limpiarDiagnostico()">
@@ -922,7 +909,7 @@
                                 <label class="form-label-tb" style="color: var(--brand-violet-light);">
                                     Observación adicional / Fuera de rutina (Opcional)
                                 </label>
-                                <textarea id="d_extra" class="form-control" rows="2" placeholder="Anotá cualquier falla fuera de la lista (no modifica el porcentaje)..." oninput="generarDiagnosticoTexto()"></textarea>
+                                <textarea id="d_extra" class="form-control" rows="4" placeholder="Dictá con el micrófono o anotá cualquier falla fuera de la lista (se redacta automáticamente y no modifica el porcentaje)..." oninput="generarDiagnosticoTexto()"></textarea>
                             </div>
 
                             <!-- Vista Previa Diagnóstico WhatsApp -->
@@ -947,7 +934,7 @@
                 </div>
 
                 <!-- =====================================================
-                     3. HISTORIAL POR CLIENTES (SIN BOTÓN EXPORTAR EXCEL)
+                     3. HISTORIAL POR CLIENTES
                      ===================================================== -->
                 <div class="tab-pane fade" id="historial" role="tabpanel">
                     <div class="card-tb">
@@ -964,8 +951,8 @@
             </div>
         </div>
 
-        <!-- BOTÓN FLOTANTE DE DICTADO INTELIGENTE -->
-        <button id="fabVoiceBtn" class="fab-voice-tb" onclick="abrirModalVozActivo()" title="Dictar por voz o texto inteligente">
+        <!-- BOTÓN FLOTANTE DE DICTADO (SOLO VISIBLE EN DIAGNÓSTICO) -->
+        <button id="fabVoiceBtn" class="fab-voice-tb" onclick="abrirModalVozDiagnostico()" title="Dictar diagnóstico técnico por voz">
             <i class="fas fa-microphone"></i>
         </button>
     </div>
@@ -1051,8 +1038,8 @@
                         <input type="range" id="psiCargoRange" class="tb-range" min="0" max="25" value="0">
                     </div>
 
-                    <!-- Ubicación de la carga (visible siempre que haya carga > 0) -->
-                    <div id="cargoLocWrap" style="display:none;" class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                    <!-- Ubicación de la carga -->
+                    <div id="cargoLocWrap" class="mt-2 pt-2 border-top" style="display:none; border-color: var(--border-subtle) !important;">
                         <label class="form-label-tb" style="color: var(--brand-violet-light);">¿Dónde lleva la carga?</label>
                         <div class="psi-option-grid">
                             <button type="button" class="psi-choice-btn active-violet loc-btn" data-loc="espalda">🎒 Mochila en espalda (75% tras.)</button>
@@ -1132,7 +1119,7 @@
                         <button type="button" class="psi-choice-btn usage-btn" data-usage="reparto">🛵 Trabajo / Reparto</button>
                     </div>
 
-                    <div id="deliveryShiftWrap" style="display:none;" class="mt-2 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                    <div id="deliveryShiftWrap" class="mt-2 pt-2 border-top" style="display:none; border-color: var(--border-subtle) !important;">
                         <label class="form-label-tb" style="color: var(--brand-orange-light);">Régimen de carga en reparto</label>
                         <div class="psi-option-grid">
                             <button type="button" class="psi-choice-btn shift-btn active" data-shift="fija">Carga constante</button>
@@ -1225,20 +1212,20 @@
     </div>
 
     <!-- =========================================================
-         MODAL: ASISTENTE DE VOZ Y TEXTO INTELIGENTE (SOLUCIONADO)
+         MODAL: ASISTENTE DE VOZ TÉCNICO (SOLO DIAGNÓSTICO)
          ========================================================= -->
     <div class="modal fade" id="modalVozIA" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h6 class="modal-title fw-bold" id="modalVozTitulo" style="color: var(--brand-orange);">
-                        <i class="fas fa-microphone me-2"></i>Dictar Trabajo (Caja / Doc)
+                        <i class="fas fa-microphone me-2"></i>Dictar Diagnóstico Técnico
                     </h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="detenerGrabacionVoz()"></button>
                 </div>
                 <div class="modal-body">
                     <p class="small text-muted mb-2" id="modalVozInstruccion">
-                        Hablá natural o escribí el trabajo. Ej: <em>"Matías trae una Venzo 29, compré una cámara 5000 pesos, centrado de rueda y descuento repartidor"</em>
+                        Dictá las fallas así como salen de corrido. Al terminar, el sistema ordena y redacta el informe técnico prolijo automáticamente.
                     </p>
 
                     <div class="d-flex gap-2 mb-2">
@@ -1252,10 +1239,10 @@
 
                     <div id="vozStatusBadge" class="small mb-2" style="color: var(--brand-violet-light); min-height:20px;"></div>
 
-                    <textarea id="vozTextoInput" class="form-control mb-3" rows="4" placeholder="Acá aparece lo que dictás en vivo (o podés escribirlo directo)..."></textarea>
+                    <textarea id="vozTextoInput" class="form-control mb-3" rows="4" placeholder="Ej: Germán Venzo 29, tiene la cadena re estirada, pastillas gastadas, rueda de atrás medio descentrada y juego en la caja..."></textarea>
 
-                    <button type="button" id="btnProcesarVoz" class="btn btn-violet w-100 py-2 fw-bold" onclick="procesarDictadoInteligente()">
-                        <i class="fas fa-magic me-2"></i>Cargar en la Planilla
+                    <button type="button" id="btnProcesarVoz" class="btn btn-violet w-100 py-2 fw-bold" onclick="procesarDictadoDiagnostico()">
+                        <i class="fas fa-magic me-2"></i>Redactar Diagnóstico Prolijo
                     </button>
                 </div>
             </div>
@@ -1263,7 +1250,7 @@
     </div>
 
     <!-- =========================================================
-         MODAL: BOLETA VISUAL / IMPRIMIR
+         MODAL: BOLETA VISUAL (PNG ALTA RESOLUCIÓN)
          ========================================================= -->
     <div class="modal fade" id="modalBoletaVisual" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
@@ -1274,8 +1261,8 @@
                 </div>
                 <div class="modal-body" id="boletaVisualContent"></div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-orange w-100" onclick="window.print()">
-                        <i class="fas fa-print me-2"></i>Guardar PDF / Imprimir
+                    <button type="button" id="btnExportarBoletaPNG" class="btn btn-orange w-100 py-2 fw-bold" onclick="exportarBoletaPNGAltaResolucion()">
+                        <i class="fas fa-share-alt me-2"></i>Enviar / Guardar Imagen PNG
                     </button>
                 </div>
             </div>
@@ -1555,11 +1542,11 @@
             tabActivaActual = tab;
             const fab = document.getElementById('fabVoiceBtn');
             if (!fab) return;
-            if (tab === 'historial') {
-                fab.style.display = 'none';
-            } else {
+            // El micrófono queda activo ÚNICAMENTE en la pestaña Diagnóstico
+            if (tab === 'diag') {
                 fab.style.display = 'flex';
-                fab.classList.toggle('diag-mode', tab === 'diag');
+            } else {
+                fab.style.display = 'none';
             }
         }
 
@@ -1815,7 +1802,7 @@
             const rowsRepuestos = d.repuestos.map(r => `<div class="d-flex justify-content-between py-1 border-bottom border-secondary"><span>${r.nombre}${r.cant > 1 ? ' x' + r.cant : ''}</span><strong>${formatARS(r.subtotal)}</strong></div>`).join('');
 
             document.getElementById('boletaVisualContent').innerHTML = `
-                <div style="background:#070707; border:2px solid #FF9800; border-radius:14px; padding:16px; color:#f4f4f6;">
+                <div id="boletaVisualCard" style="background:#070707; border:2px solid #FF9800; border-radius:14px; padding:16px; color:#f4f4f6;">
                     <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3" style="border-color:#282834 !important;">
                         <div>
                             <div style="font-weight:900; font-size:1.2rem; color:#FF9800;">🚲 ${configTaller.nombre.toUpperCase()}</div>
@@ -1841,6 +1828,65 @@
                 </div>
             `;
             new bootstrap.Modal(document.getElementById('modalBoletaVisual')).show();
+        }
+
+        async function exportarBoletaPNGAltaResolucion() {
+            const boletaEl = document.getElementById('boletaVisualCard');
+            if (!boletaEl) return;
+
+            const btn = document.getElementById('btnExportarBoletaPNG');
+            const textoOriginal = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generando imagen HD...';
+            }
+
+            try {
+                if (typeof html2canvas === 'undefined') {
+                    alert('No se pudo cargar el generador de imágenes. Verificá tu conexión.');
+                    return;
+                }
+
+                const canvas = await html2canvas(boletaEl, {
+                    scale: 3,
+                    backgroundColor: '#070707',
+                    useCORS: true,
+                    logging: false
+                });
+
+                canvas.toBlob(async (blob) => {
+                    if (!blob) return;
+                    const cliente = (document.getElementById('p_cliente')?.value || 'Cliente').trim().replace(/\s+/g, '_') || 'Cliente';
+                    const nombreArchivo = `Boleta_TallerBiker_${cliente}.png`;
+                    const file = new File([blob], nombreArchivo, { type: 'image/png' });
+
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({
+                                files: [file],
+                                title: 'Boleta Oficial - Taller Biker'
+                            });
+                            return;
+                        } catch (e) {
+                            if (e.name === 'AbortError') return;
+                        }
+                    }
+
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = nombreArchivo;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 'image/png', 1.0);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = textoOriginal;
+                }
+            }
         }
 
         function limpiarCajaDoc() {
@@ -2098,8 +2144,8 @@
             });
 
             if (extra) {
-                txt += `\n📝 OBSERVACIÓN ADICIONAL / FUERA DE RUTINA:\n`;
-                txt += `• ${extra}\n`;
+                txt += `\n📝 INFORME TÉCNICO / OBSERVACIONES:\n`;
+                txt += `${extra}\n`;
             }
 
             txt += `──────────────────────────────\n`;
@@ -2146,7 +2192,7 @@
         }
 
         /* =========================================================
-           6. HISTORIAL POR CLIENTES (SIN EXPORTAR EXCEL)
+           6. HISTORIAL POR CLIENTES
            ========================================================= */
         function renderHistorialClientes() {
             const container = document.getElementById('historialClientesContainer');
@@ -2165,7 +2211,6 @@
                 return;
             }
 
-            // Agrupar por cliente
             const grupos = {};
             filtrados.forEach(doc => {
                 const key = doc.cliente.trim() || 'Sin Nombre';
@@ -2274,36 +2319,18 @@
         }
 
         /* =========================================================
-           7. ASISTENTE DE VOZ E IA SOLUCIONADO (CAJA Y DIAGNÓSTICO)
+           7. ASISTENTE DE VOZ TÉCNICO (SOLO DIAGNÓSTICO + REDACCIÓN PROLIJA)
            ========================================================= */
-        let modoVozActual = 'presupuesto';
         let speechRec = null;
         let grabandoVoz = false;
         let textoFinalAcumulado = '';
 
-        function abrirModalVozActivo() {
-            abrirModalVoz(tabActivaActual === 'diag' ? 'diag' : 'presupuesto');
-        }
-
-        function abrirModalVoz(modo) {
-            modoVozActual = modo;
-            const titulo = document.getElementById('modalVozTitulo');
-            const inst = document.getElementById('modalVozInstruccion');
-            if (modo === 'diag') {
-                titulo.style.color = '#B37DFF';
-                titulo.innerHTML = '<i class="fas fa-microphone me-2"></i>Dictar Diagnóstico Técnico';
-                inst.innerHTML = 'Dictá el cliente, bici y fallas. Ej: <em>"Germán, Venzo 29, servicio completo, cadena estirada y juego en caja"</em>';
-            } else {
-                titulo.style.color = '#FF9800';
-                titulo.innerHTML = '<i class="fas fa-microphone me-2"></i>Dictar Trabajo (Caja / Doc)';
-                inst.innerHTML = 'Dictá cliente, bici, repuestos y trabajos. Ej: <em>"Matías trae Venzo 29, compré una cámara 5000 pesos, centrado de rueda y descuento repartidor"</em>';
-            }
+        function abrirModalVozDiagnostico() {
             document.getElementById('vozTextoInput').value = '';
             document.getElementById('vozStatusBadge').innerText = '';
             new bootstrap.Modal(document.getElementById('modalVozIA')).show();
         }
 
-        // Limpiador anti-bucles de repetición de Android (ej: "cambio cambio cambio" -> "cambio")
         function limpiarRepeticionesVoz(str) {
             return (str || '')
                 .replace(/\b(\w+)(?:\s+\1\b)+/gi, '$1')
@@ -2333,7 +2360,7 @@
 
             const btn = document.getElementById('btnToggleMic');
             btn.innerHTML = '<i class="fas fa-stop me-2"></i>Detener Micrófono';
-            document.getElementById('vozStatusBadge').innerText = '🎙️ Escuchando... hablá claro y pausado';
+            document.getElementById('vozStatusBadge').innerText = '🎙️ Escuchando... dictá todas las fallas de corrido';
 
             speechRec.onresult = (event) => {
                 let interim = '';
@@ -2368,91 +2395,7 @@
             if (btn) btn.innerHTML = '<i class="fas fa-microphone me-2"></i>Iniciar Micrófono';
             const badge = document.getElementById('vozStatusBadge');
             if (badge && badge.innerText.includes('Escuchando')) {
-                badge.innerText = '✓ Audio capturado. Revisá y tocá "Cargar en la Planilla".';
-            }
-        }
-
-        async function procesarDictadoInteligente() {
-            detenerGrabacionVoz();
-            const raw = limpiarRepeticionesVoz(document.getElementById('vozTextoInput').value);
-            if (!raw) return;
-
-            const btn = document.getElementById('btnProcesarVoz');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analizando...';
-
-            try {
-                // Si el usuario cargó una clave de Gemini en Configuración, intentamos primero con Gemini 2.5 Flash
-                const apiKey = (configTaller.geminiKey || '').trim();
-                if (apiKey && modoVozActual === 'presupuesto') {
-                    const okIA = await intentarProcesarConGemini(raw, apiKey);
-                    if (okIA) {
-                        bootstrap.Modal.getInstance(document.getElementById('modalVozIA')).hide();
-                        return;
-                    }
-                }
-
-                // Analizador Local Inteligente (100% offline, instantáneo y sin errores)
-                if (modoVozActual === 'diag') {
-                    analizarDictadoDiagnostico(raw);
-                } else {
-                    analizarDictadoLocal(raw);
-                }
-                bootstrap.Modal.getInstance(document.getElementById('modalVozIA')).hide();
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-magic me-2"></i>Cargar en la Planilla';
-            }
-        }
-
-        async function intentarProcesarConGemini(texto, apiKey) {
-            try {
-                const prompt = `Sos el asistente de una bicicletería argentina ("Taller Biker"). Extraé de esta frase los datos en JSON estricto sin markdown:
-{"cliente":"","bici":"","servicios":[{"nombre":"","precio":0,"cant":1}],"repuestos":[{"nombre":"","precio":0,"cant":1}],"descuentoNombre":"","descuentoMonto":0,"adelanto":0}
-Reglas:
-1) Corregí errores de voz en marcas (ej: benzon/benson -> Venzo, bairo -> Vairo, ralei -> Raleigh).
-2) Si dice "compré una cámara 5000 pesos" o menciona un repuesto con precio sin pedir colocación, ponelo SOLO en "repuestos".
-3) Tarifario referencia: ${JSON.stringify(presets.slice(0, 25))}.
-Frase: "${texto}"`;
-
-                const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-goog-api-key': apiKey
-                    },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: { responseMimeType: 'application/json' }
-                    })
-                });
-                if (!resp.ok) return false;
-                const data = await resp.json();
-                const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!jsonText) return false;
-                const parsed = JSON.parse(jsonText);
-
-                if (parsed.cliente) document.getElementById('p_cliente').value = parsed.cliente;
-                if (parsed.bici) document.getElementById('p_bici').value = parsed.bici;
-                if (Array.isArray(parsed.servicios) && parsed.servicios.length) {
-                    document.getElementById('serviciosList').innerHTML = '';
-                    parsed.servicios.forEach(s => addServicioRow(s.nombre, s.precio || '', s.cant || 1));
-                }
-                if (Array.isArray(parsed.repuestos) && parsed.repuestos.length) {
-                    document.getElementById('repuestosList').innerHTML = '';
-                    parsed.repuestos.forEach(r => addRepuestoRow(r.nombre, r.precio || '', r.cant || 1));
-                }
-                if (parsed.descuentoMonto > 0) {
-                    document.getElementById('p_descuento_nombre').value = parsed.descuentoNombre || 'Descuento';
-                    document.getElementById('p_descuento_monto').value = parsed.descuentoMonto;
-                }
-                if (parsed.adelanto > 0) {
-                    document.getElementById('p_adelanto_monto').value = parsed.adelanto;
-                }
-                calcularPresupuestoVivo();
-                return true;
-            } catch (e) {
-                return false;
+                badge.innerText = '✓ Audio capturado. Tocá "Redactar Diagnóstico Prolijo".';
             }
         }
 
@@ -2462,7 +2405,7 @@ Frase: "${texto}"`;
                 "bici", "bicicleta", "rodado", "r29", "r27", "r26", "r24", "r20",
                 "venzo", "benzon", "benson", "venso", "vairo", "bairo", "raleigh", "topmega", "olmo", "firebird", "slp", "aurora", "gt", "trek", "giant", "scott", "playera", "ruta", "mtb",
                 "compre", "compré", "puso", "puse", "lleva", "cambio", "arreglo", "service", "puesta", "centrado", "ajuste", "regulacion", "regulación",
-                "descuento", "promo", "rider", "repartidor", "seña", "sena", "adelanto", "pago", "pagó", "abono", "abonó",
+                "cadena", "freno", "frenos", "pastilla", "pastillas", "patines", "rueda", "ruedas", "caja", "direccion", "dirección", "horquilla", "piñon", "piñón", "plato",
                 "presupuesto", "comprobante", "y", "que", "me", "le", "se", "por", "a", "de", "del", "servicio"
             ]);
 
@@ -2504,149 +2447,151 @@ Frase: "${texto}"`;
             const rodadoDetectado = rodadoMatch ? `R${rodadoMatch[1].replace(',', '.')}` : "";
             const biciDetectada = [marcaDetectada, rodadoDetectado].filter(Boolean).join(" ");
 
-            return { nombreCliente, biciDetectada, rodadoDetectado };
+            return { nombreCliente, biciDetectada };
         }
 
-        function analizarDictadoLocal(textoOriginal) {
-            const texto = (textoOriginal || "").trim();
-            if (!texto) return;
+        function formatearDiagnosticoProfesional(textoCrudo) {
+            if (!textoCrudo || !textoCrudo.trim()) return "";
 
-            const { nombreCliente, biciDetectada, rodadoDetectado } = extraerClienteYBici(texto);
-            const repuestosEncontrados = [];
-            const serviciosEncontrados = [];
+            // 1. Quitar encabezado de cliente/bici/servicio si lo dictó al principio
+            let sinIntro = textoCrudo
+                .replace(/^(?:cliente\s+)?[a-záéíóúñü]+(?:\s+[a-záéíóúñü]+)?\s*(?:trae|trajo|tiene|vino\s+con)?\s*(?:una\s+|un\s+|la\s+)?(?:bici\s+|bicicleta\s+)?(?:venzo|benzon|benson|venso|vairo|bairo|raleigh|top\s*mega|olmo|firebird|slp|aurora|gt|trek|giant|scott|playera|inglesa|ruta|fixie|mtb|bmx|gravel)?\s*(?:rodado\s*|r\s*)?(?:29|27\.5|27,5|26|24|20|16|12|28|700)?\s*[,.\-]?\s*/i, "")
+                .replace(/\bservicio\s+(?:completo|b[aá]sico)\b[,.\s]*/gi, " ");
 
-            const catalogoRepuestos = [
-                { key: /\bc[aá]maras?\b/i, nombre: "Cámara" },
-                { key: /\bcubiertas?\b/i, nombre: "Cubierta" },
-                { key: /\bcadenas?\b/i, nombre: "Cadena" },
-                { key: /\bpi[ñn][oó]n(?:es)?\b/i, nombre: "Piñón" },
-                { key: /\bpastillas?(?:\s+de\s+freno)?\b/i, nombre: "Pastillas de freno" },
-                { key: /\bpatines?(?:\s+de\s+freno)?\b/i, nombre: "Patines de freno" },
-                { key: /\bcables?(?:\s+de\s+(?:freno|cambio))?\b/i, nombre: "Cable" },
-                { key: /\bfundas?(?:\s+de\s+(?:freno|cambio))?\b/i, nombre: "Funda" },
-                { key: /\bcaja\s+pedalera\b/i, nombre: "Caja pedalera" },
-                { key: /\bpedales?\b/i, nombre: "Par de pedales" },
-                { key: /\basiento\b/i, nombre: "Asiento" },
-                { key: /\bpu[ñn]os?\b/i, nombre: "Puños" },
-                { key: /\bmaza(?:\s+(?:delantera|trasera))?\b/i, nombre: "Maza" },
-                { key: /\beje(?:\s+(?:delantero|trasero|hueco))?\b/i, nombre: "Eje" },
-                { key: /\brayos?\b/i, nombre: "Rayos" },
-                { key: /\b(?:llanta|aro)\b/i, nombre: "Llanta / Aro" },
-                { key: /\bhorquilla\b/i, nombre: "Horquilla" },
-                { key: /\bstem\b/i, nombre: "Stem" },
-                { key: /\bmanubrio\b/i, nombre: "Manubrio" },
-                { key: /\bshifters?\b/i, nombre: "Shifter" },
-                { key: /\bdescarrilador\b/i, nombre: "Descarrilador" },
-                { key: /\bpata\s+de\s+cambio\b/i, nombre: "Pata de cambio" },
-                { key: /\bfusible\b/i, nombre: "Fusible de cambio" },
-                { key: /\bdisco(?:\s+de\s+freno)?\b/i, nombre: "Disco de freno" },
-                { key: /\bcaliper\b/i, nombre: "Caliper de freno" },
-                { key: /\bpalanca(?:\s+(?:izquierda|derecha))?\b/i, nombre: "Palanca" },
-                { key: /\bjuego\s+de\s+direcci[oó]n\b/i, nombre: "Juego de dirección" },
-                { key: /\brulemanes?\b/i, nombre: "Rulemanes" }
-            ];
+            // 2. Limpiar muletillas habituales del habla
+            let limpio = (sinIntro.trim() || textoCrudo)
+                .replace(/\b(che|viste|este+|eh+|o sea|digamos|tipo|medio|re|como que|bueno|mir[aá]|fijate)\b/gi, " ")
+                .replace(/\s+/g, " ")
+                .trim();
 
-            const tramos = texto.split(/(?:\s+y\s+|\s*,\s*|\s+adem[aá]s\s+|\s+tambi[eé]n\s+|\s+con\s+un\s+|\s+me\s+pag[oó]\s+|\s+tiene\s+un\s+)/i);
+            // 3. Separar ideas dictadas de corrido
+            const fragmentos = limpio
+                .split(/(?:[.,;]+|\s+(?:y\s+tambi[eé]n|tambi[eé]n|adem[aá]s|por otro lado|despu[eé]s|y\s+(?=la|el|los|las|tiene|hay|falta|hace|está|están))\s+)/i)
+                .map(f => f.replace(/^(?:que\s+|tiene\s+|hay\s+que\s+)/i, "").trim())
+                .filter(f => f.length > 2);
 
-            for (const tramo of tramos) {
-                if (/descuento|promo|rider|repartidor|adelanto|se[ñn]a|pag[oó]|abon[oó]/i.test(tramo)) continue;
+            // 4. Normalizar términos coloquiales a lenguaje técnico de taller
+            const normalizarFrase = (frase) => {
+                let t = frase.charAt(0).toUpperCase() + frase.slice(1);
+                t = t
+                    .replace(/cadena\s+(?:muy\s+|bastante\s+)?estirada/gi, "Cadena con estiramiento y desgaste (se recomienda reemplazo)")
+                    .replace(/cadena\s+(?:oxidada|seca|sucia)/gi, "Cadena con falta de lubricación y suciedad acumulada (requiere limpieza y lubricación)")
+                    .replace(/pastillas?\s+(?:de\s+freno\s+)?gastadas?/gi, "Pastillas de freno desgastadas (requieren recambio)")
+                    .replace(/patines?\s+(?:de\s+freno\s+)?gastados?/gi, "Patines de freno desgastados (requieren recambio)")
+                    .replace(/frenos?\s+(?:largos?|flojos?|no\s+frena)/gi, "Sistema de frenos con recorrido excesivo (requiere regulación y tensado)")
+                    .replace(/rueda\s+(?:de\s+atr[aá]s|trasera)\s+(?:un\s+poco\s+)?descentrada/gi, "Rueda trasera con desviación lateral (requiere centrado)")
+                    .replace(/rueda\s+(?:de\s+adelante|delantera)\s+(?:un\s+poco\s+)?descentrada/gi, "Rueda delantera con desviación lateral (requiere centrado)")
+                    .replace(/ruedas?\s+descentradas?/gi, "Ruedas con desviación lateral (requieren centrado)")
+                    .replace(/juego\s+en\s+la\s+caja(?:\s+pedalier)?/gi, "Caja pedalier con juego axial/radial (requiere ajuste o recambio)")
+                    .replace(/ruido\s+en\s+la\s+caja(?:\s+pedalier)?/gi, "Caja pedalier con ruido/fricción interna (requiere revisión o recambio)")
+                    .replace(/juego\s+en\s+la\s+direcci[oó]n/gi, "Juego de dirección desajustado o con desgaste (requiere regulación o reemplazo)")
+                    .replace(/juego\s+en\s+la\s+maza(?:\s+trasera|\s+delantera)?/gi, "Maza con juego en conos/bolilleros (requiere ajuste y engrase)")
+                    .replace(/cables?\s+(?:oxidados?|cortados?|duros?)/gi, "Cables y fundas con fricción o desgaste (requieren cambio)")
+                    .replace(/no\s+entran\s+(?:bien\s+)?los\s+cambios/gi, "Transmisión desregulada (requiere calibración y lubricación)")
+                    .replace(/saltan?\s+los\s+cambios|salta\s+la\s+cadena/gi, "Salto de cadena en piñón/transmisión (requiere revisión de desgaste y calibración)")
+                    .replace(/cubierta\s+(?:lisa|gastada|cuarteada)/gi, "Cubierta con banda de rodamiento desgastada (se sugiere reemplazo)");
 
-                const precioMatch = tramo.match(/(?:\$\s*|a\s+|de\s+|por\s+|sale\s+|cuesta\s+|vale\s+)?(\d{3,6})(?:\s*pesos)?/i);
-                const precioTramo = precioMatch ? parseFloat(precioMatch[1]) : 0;
+                if (!/[.!?]$/.test(t)) t += ".";
+                return `• ${t}`;
+            };
 
-                const esCompraMaterial = /\b(?:compr[eé]|material(?:es)?|repuesto(?:s)?|lleva|pus[eo]|nueva|nuevo)\b/i.test(tramo);
-                const pideManoDeObra = /\b(?:mano\s+de\s+obra|colocaci[oó]n|instalaci[oó]n|centrado|puesta\s+a\s+punto|service|regulaci[oó]n|ajuste|emparchado|inflado|armado|conversi[oó]n|trasvasado)\b/i.test(tramo);
+            // 5. Agrupar por sistema de la bicicleta
+            const secciones = {
+                "Transmisión": [],
+                "Sistema de Frenos": [],
+                "Ruedas y Cubiertas": [],
+                "Caja Pedalier y Dirección": [],
+                "Observaciones Generales": []
+            };
 
-                let repuestoDetectado = null;
-                for (const rep of catalogoRepuestos) {
-                    if (rep.key.test(tramo)) {
-                        repuestoDetectado = rep.nombre;
-                        break;
-                    }
+            fragmentos.forEach(frag => {
+                const item = normalizarFrase(frag);
+                if (/cadena|pi[ñn][oó]n|plato|cambio|shifter|pata|fusible|transmisi[oó]n/i.test(frag)) {
+                    secciones["Transmisión"].push(item);
+                } else if (/freno|pastilla|pat[ií]n|disco|caliper|hidr[aá]ulic/i.test(frag)) {
+                    secciones["Sistema de Frenos"].push(item);
+                } else if (/rueda|cubierta|c[aá]mara|rayo|centrad|maza|llanta|aro/i.test(frag)) {
+                    secciones["Ruedas y Cubiertas"].push(item);
+                } else if (/caja|pedalier|palanca|pedal|direcci[oó]n|horquilla|stem|manubrio/i.test(frag)) {
+                    secciones["Caja Pedalier y Dirección"].push(item);
+                } else {
+                    secciones["Observaciones Generales"].push(item);
+                }
+            });
+
+            // 6. Armar el informe técnico ordenado
+            const resultado = [];
+            for (const [titulo, items] of Object.entries(secciones)) {
+                if (items.length > 0) {
+                    resultado.push(`▸ ${titulo.toUpperCase()}:\n${items.join("\n")}`);
+                }
+            }
+            return resultado.join("\n\n");
+        }
+
+        async function procesarDictadoDiagnostico() {
+            detenerGrabacionVoz();
+            const raw = limpiarRepeticionesVoz(document.getElementById('vozTextoInput').value);
+            if (!raw) return;
+
+            const btn = document.getElementById('btnProcesarVoz');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Redactando informe...';
+
+            try {
+                const { nombreCliente, biciDetectada } = extraerClienteYBici(raw);
+                if (nombreCliente) document.getElementById('d_cliente').value = nombreCliente;
+                if (biciDetectada) document.getElementById('d_bici').value = biciDetectada;
+
+                if (/servicio\s+completo/i.test(raw)) {
+                    seleccionarTipoServicio('completo');
+                } else if (/servicio\s+b[aá]sico/i.test(raw)) {
+                    seleccionarTipoServicio('basico');
                 }
 
-                if (repuestoDetectado && (esCompraMaterial || (precioTramo > 0 && !pideManoDeObra))) {
-                    const nombreConRodado = (repuestoDetectado === "Cámara" || repuestoDetectado === "Cubierta") && rodadoDetectado
-                        ? `${repuestoDetectado} ${rodadoDetectado}`
-                        : repuestoDetectado;
-                    repuestosEncontrados.push({ nombre: nombreConRodado, precio: precioTramo || "" });
-                    if (!pideManoDeObra) continue;
+                let informeProlijo = "";
+                const apiKey = (configTaller.geminiKey || '').trim();
+                if (apiKey) {
+                    informeProlijo = await intentarRedactarDiagnosticoGemini(raw, apiKey);
                 }
 
-                const servicioMatch = presets.find(p => {
-                    const base = p.nombre.toLowerCase();
-                    if (/puesta a punto \+ lavado/i.test(tramo)) return base.includes("puesta a punto + lavado");
-                    if (/puesta a punto/i.test(tramo)) return base === "puesta a punto";
-                    if (/centrado/i.test(tramo)) return base.includes("centrado");
-                    if (/emparch/i.test(tramo)) return base.includes("emparchado");
-                    if (/ajuste.*cambio|regulaci[oó]n.*cambio/i.test(tramo)) return base.includes("regulación y lubricación de cambios");
-                    if (/ajuste.*freno|regulaci[oó]n.*freno|combo freno/i.test(tramo)) return base.includes("combo frenos");
-                    if (/caja/i.test(tramo) && !esCompraMaterial) return base.includes("caja pedalier");
-                    if (/freno.*hidr[aá]ulico/i.test(tramo)) return base.includes("hidráulicos");
-                    if (/pastilla|patin/i.test(tramo) && !esCompraMaterial) return base.includes("patines o pastillas");
-                    if (/cable.*funda|funda.*cable/i.test(tramo) && !esCompraMaterial) return base.includes("cable y funda");
-                    if (/domicilio/i.test(tramo)) return base.includes("domicilio");
-                    if (/cambio de c[aá]mara|cambio de cubierta|colocaci[oó]n de c[aá]mara/i.test(tramo) && precioTramo === 0) {
-                        return base.includes("cambio de cámara o cubierta");
-                    }
-                    return false;
+                if (!informeProlijo) {
+                    informeProlijo = formatearDiagnosticoProfesional(raw);
+                }
+
+                const extraPrevio = document.getElementById('d_extra').value.trim();
+                document.getElementById('d_extra').value = extraPrevio
+                    ? `${extraPrevio}\n\n${informeProlijo}`
+                    : informeProlijo;
+
+                generarDiagnosticoTexto();
+                bootstrap.Modal.getInstance(document.getElementById('modalVozIA')).hide();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-magic me-2"></i>Redactar Diagnóstico Prolijo';
+            }
+        }
+
+        async function intentarRedactarDiagnosticoGemini(texto, apiKey) {
+            try {
+                const prompt = `Sos el jefe de taller de una bicicletería argentina ("Taller Biker"). El mecánico dictó de forma desordenada las fallas de una bicicleta. Ordenalas y redactalas de forma prolija, técnica y profesional en español rioplatense, agrupadas por sistema (ej: ▸ TRANSMISIÓN:, ▸ SISTEMA DE FRENOS:, ▸ RUEDAS Y CUBIERTAS:, ▸ CAJA PEDALIER Y DIRECCIÓN:) usando viñetas "• ". No incluyas saludos, precios ni introducciones, solo el informe técnico limpio. Dictado: "${texto}"`;
+
+                const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
                 });
-
-                if (servicioMatch) {
-                    serviciosEncontrados.push({
-                        nombre: servicioMatch.nombre,
-                        precio: precioTramo > 0 ? precioTramo : servicioMatch.precio
-                    });
-                }
+                if (!resp.ok) return "";
+                const data = await resp.json();
+                return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+            } catch (e) {
+                return "";
             }
-
-            if (nombreCliente) document.getElementById('p_cliente').value = nombreCliente;
-            if (biciDetectada) document.getElementById('p_bici').value = biciDetectada;
-
-            if (serviciosEncontrados.length > 0) {
-                document.getElementById('serviciosList').innerHTML = "";
-                serviciosEncontrados.forEach(s => addServicioRow(s.nombre, s.precio, 1));
-            }
-
-            if (repuestosEncontrados.length > 0) {
-                document.getElementById('repuestosList').innerHTML = "";
-                repuestosEncontrados.forEach(r => addRepuestoRow(r.nombre, r.precio, 1));
-            }
-
-            if (/rider|repartidor/i.test(texto)) {
-                const descMatch = texto.match(/(?:descuento|rider|repartidor)[^\d]{0,15}(\d{3,6})/i);
-                const montoDesc = descMatch ? parseFloat(descMatch[1]) : 2500;
-                document.getElementById('p_descuento_nombre').value = "Promo Rider / Repartidor";
-                document.getElementById('p_descuento_monto').value = montoDesc;
-            } else if (/amig|compa[ñn]er/i.test(texto)) {
-                const descMatch = texto.match(/(?:descuento|amig[oa]|compa[ñn]er[oa])[^\d]{0,15}(\d{3,6})/i);
-                const montoDesc = descMatch ? parseFloat(descMatch[1]) : 3000;
-                document.getElementById('p_descuento_nombre').value = "Promo Amig@ / Compañer@";
-                document.getElementById('p_descuento_monto').value = montoDesc;
-            }
-
-            const senaMatch = texto.match(/(?:adelanto|se[ñn]a|pag[oó]|abon[oó])[^\d]{0,15}(\d{3,6})/i);
-            if (senaMatch) {
-                document.getElementById('p_adelanto_monto').value = parseFloat(senaMatch[1]);
-            }
-
-            calcularPresupuestoVivo();
-        }
-
-        function analizarDictadoDiagnostico(texto) {
-            const { nombreCliente, biciDetectada } = extraerClienteYBici(texto);
-            if (nombreCliente) document.getElementById('d_cliente').value = nombreCliente;
-            if (biciDetectada) document.getElementById('d_bici').value = biciDetectada;
-
-            if (/servicio\s+completo/i.test(texto)) {
-                seleccionarTipoServicio('completo');
-            } else if (/servicio\s+b[aá]sico/i.test(texto)) {
-                seleccionarTipoServicio('basico');
-            }
-
-            const extraPrevio = document.getElementById('d_extra').value.trim();
-            document.getElementById('d_extra').value = extraPrevio ? `${extraPrevio} | ${texto}` : texto;
-            generarDiagnosticoTexto();
         }
 
         /* =========================================================
@@ -2727,7 +2672,6 @@ Frase: "${texto}"`;
                     antiPinchRear = 1;
                 }
 
-                // Reparto real de la carga extra según ubicación
                 const rearShare = state.loc === 'caja' ? 0.88 : 0.75;
                 const frontShare = 1 - rearShare;
 
@@ -2741,7 +2685,6 @@ Frase: "${texto}"`;
                 const curRearKg = state.weight * 0.58 + effRearExtra;
                 const curFrontKg = state.weight * 0.42 + effFrontExtra;
 
-                // Exponente 0.92 corregido para ciclistas livianos y pesados
                 const rearFactor = Math.pow(curRearKg / refRearKg, 0.92);
                 const frontFactor = Math.pow(curFrontKg / refFrontKg, 0.92);
 
@@ -2821,7 +2764,6 @@ Frase: "${texto}"`;
                     alertEl.innerText = '✓ Presión óptima recomendada para uso con cámara';
                 }
 
-                // Mostrar/ocultar ubicación de carga siempre que haya carga > 0
                 document.getElementById('cargoLocWrap').style.display = state.cargo > 0 ? 'block' : 'none';
                 document.getElementById('deliveryShiftWrap').style.display = state.usage === 'reparto' ? 'block' : 'none';
 
@@ -2857,7 +2799,6 @@ Frase: "${texto}"`;
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(window.__lastPsiSummary())}`, '_blank');
             };
 
-            // Listeners Peso y Carga
             const wRange = document.getElementById('psiWeightRange');
             const wInput = document.getElementById('psiWeightInput');
             wRange.addEventListener('input', () => { state.weight = Number(wRange.value); wInput.value = state.weight; state.fOffset = 0; state.rOffset = 0; updatePsiUI(); });
@@ -2868,7 +2809,6 @@ Frase: "${texto}"`;
             cRange.addEventListener('input', () => { state.cargo = Number(cRange.value); cInput.value = state.cargo; state.fOffset = 0; state.rOffset = 0; updatePsiUI(); });
             cInput.addEventListener('input', () => { state.cargo = clamp(Number(cInput.value) || 0, 0, 35); cRange.value = clamp(state.cargo, 0, 25); state.fOffset = 0; state.rOffset = 0; updatePsiUI(); });
 
-            // Ubicación carga
             document.querySelectorAll('.loc-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.loc-btn').forEach(b => b.classList.remove('active-violet'));
@@ -2879,7 +2819,6 @@ Frase: "${texto}"`;
                 });
             });
 
-            // Selector de Cubierta
             document.getElementById('psiTireSelect').addEventListener('change', (e) => {
                 state.tireKey = e.target.value;
                 const t = TIRES[state.tireKey];
@@ -2898,7 +2837,6 @@ Frase: "${texto}"`;
                 updatePsiUI();
             });
 
-            // Dibujo de tacos (respeta la medida elegida)
             document.querySelectorAll('.tread-card').forEach(card => {
                 card.addEventListener('click', () => {
                     document.querySelectorAll('.tread-card').forEach(c => c.classList.remove('active'));
@@ -2909,7 +2847,6 @@ Frase: "${texto}"`;
                 });
             });
 
-            // Suspensión / Cuadro
             document.querySelectorAll('.frame-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.frame-btn').forEach(b => b.classList.remove('active'));
@@ -2920,7 +2857,6 @@ Frase: "${texto}"`;
                 });
             });
 
-            // Uso / Terreno (no fuerza 12 kg al tocar Reparto)
             document.querySelectorAll('.usage-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.usage-btn').forEach(b => b.classList.remove('active'));
@@ -2931,7 +2867,6 @@ Frase: "${texto}"`;
                 });
             });
 
-            // Régimen reparto
             document.querySelectorAll('.shift-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.shift-btn').forEach(b => b.classList.remove('active'));
@@ -2942,7 +2877,6 @@ Frase: "${texto}"`;
                 });
             });
 
-            // Límites compartidos o separados
             document.getElementById('psiSeparateLimits').addEventListener('change', (e) => {
                 state.separate = e.target.checked;
                 document.getElementById('psiSharedLimitsRow').style.display = state.separate ? 'none' : 'flex';
@@ -2992,7 +2926,6 @@ Frase: "${texto}"`;
         }
 
         function renderConfigListas() {
-            // Descuentos
             const discCont = document.getElementById('listaDescuentosConfig');
             if (discCont) {
                 discCont.innerHTML = presetsDescuentos.map((d, idx) => `
@@ -3005,7 +2938,6 @@ Frase: "${texto}"`;
                 `).join('');
             }
 
-            // Memoria Repuestos
             const repCont = document.getElementById('listaRepuestosMemoriaConfig');
             if (repCont) {
                 repCont.innerHTML = repuestosMemoria.map((r, idx) => `
@@ -3018,7 +2950,6 @@ Frase: "${texto}"`;
                 `).join('');
             }
 
-            // Servicios
             const srvCont = document.getElementById('listaPresetsServiciosConfig');
             if (srvCont) {
                 srvCont.innerHTML = presets.map((p, idx) => `
@@ -3119,6 +3050,7 @@ Frase: "${texto}"`;
             addRepuestoRow();
             calcularPresupuestoVivo();
             seleccionarTipoServicio('basico');
+            cambiarTabActiva('presupuesto');
         });
     </script>
 </body>
