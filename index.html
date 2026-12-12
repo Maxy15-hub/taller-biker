@@ -381,12 +381,64 @@
             display: none;
         }
 
-        /* CALCULADORA PSI DEDICADA */
+        /* CALCULADORA PSI DEDICADA + ANIMACIÓN DE CUBIERTA */
+        .tire-sim-box {
+            background: radial-gradient(circle at 50% 45%, #1d1a29 0%, #0b0b10 85%);
+            border: 1px solid #2d2b3d;
+            border-radius: 14px;
+            padding: 12px 10px 10px 10px;
+            margin-bottom: 12px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tire-sim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+            padding: 0 4px;
+        }
+
+        .tire-status-pill {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-top: 4px;
+            transition: all 0.25s ease;
+        }
+
+        .tire-status-pill.ok {
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #86efac;
+        }
+
+        .tire-status-pill.low {
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.55);
+            color: #fca5a5;
+        }
+
+        .tire-status-pill.high {
+            background: rgba(255, 152, 0, 0.18);
+            border: 1px solid rgba(255, 152, 0, 0.55);
+            color: #ffd180;
+        }
+
+        #tireSvgProfile, #tireSvgCrown, #tireSvgInnerTube, #tireSvgTreadGroup, #tireSvgPinchAlert {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         .psi-hero-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .psi-wheel-card {
@@ -395,6 +447,8 @@
             border-radius: 14px;
             padding: 12px 10px;
             text-align: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
         }
 
         .psi-wheel-card.front {
@@ -403,6 +457,11 @@
 
         .psi-wheel-card.rear {
             border-color: rgba(255, 152, 0, 0.6);
+        }
+
+        .psi-wheel-card.inspected {
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
         }
 
         .psi-big-val {
@@ -565,7 +624,7 @@
                             </button>
                         </div>
 
-                        <!-- Mano de Obra y Materiales (arrancan limpios sin renglones vacíos) -->
+                        <!-- Mano de Obra y Materiales -->
                         <div class="row g-3 mb-3">
                             <div class="col-12 col-md-6">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -667,7 +726,7 @@
                     </div>
                     <div class="card-body">
 
-                        <!-- Cliente y Bicicleta -->
+                        <!-- Cliente y Bicicleta (escritura manual) -->
                         <div class="row g-2 mb-3">
                             <div class="col-6">
                                 <label class="form-label small text-muted mb-1">Cliente</label>
@@ -679,15 +738,15 @@
                             </div>
                         </div>
 
-                        <!-- Diagnóstico Manual o por Dictado con Micrófono -->
+                        <!-- Diagnóstico Manual o Dictado con Corrección Ortográfica -->
                         <div class="p-3 rounded-3 mb-3" style="background:#14141b; border:1px solid #2c2c38;">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                                 <label class="form-label small fw-bold m-0" style="color:var(--brand-orange);">
                                     <i class="fas fa-pen-alt me-1"></i> Diagnóstico de la Bicicleta
                                 </label>
                                 <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="btn btn-sm btn-outline-violet py-1 px-2" onclick="pulirDiagnosticoManual()" title="Corregir ortografía y ordenar el texto escrito">
-                                        ✨ Ordenar / Corregir
+                                    <button type="button" class="btn btn-sm btn-outline-violet py-1 px-2" onclick="corregirTextoDiagnosticoManual()" title="Corregir ortografía y puntuación del texto escrito">
+                                        ✨ Corregir Ortografía
                                     </button>
                                     <button type="button" id="btnMicDiagnostico" class="btn-mic-inline" onclick="toggleDictadoDiagnostico()">
                                         <i class="fas fa-microphone"></i> <span id="btnMicLabel">Dictar</span>
@@ -696,15 +755,15 @@
                             </div>
 
                             <small class="text-muted d-block mb-2" style="font-size:0.78rem;">
-                                Escribí manualmente o tocá <strong>Dictar</strong> para hablar: el sistema analiza tu voz, corrige faltas de ortografía y lo ordena profesionalmente.
+                                Escribí a mano o tocá <strong>Dictar</strong> y hablá todo de corrido: transcribe lo que decís limpio y sin faltas de ortografía.
                             </small>
 
                             <div id="diagMicBanner" class="diag-mic-banner">
-                                🎙️ Escuchando... Hablá todo el diagnóstico y tocá "Detener" cuando termines.
+                                🎙️ Escuchando... Decí todo lo que tiene la bici y tocá "Detener" cuando termines.
                                 <div id="diagInterimText" class="small text-light mt-1 fst-italic"></div>
                             </div>
 
-                            <textarea id="d_extra" class="form-control" rows="5" placeholder="Ej: Cadena estirada, pastillas de freno trasero gastadas, rueda trasera descentrada y juego en caja pedalier..." oninput="generarDiagnosticoTexto()"></textarea>
+                            <textarea id="d_extra" class="form-control" rows="5" placeholder="Ej: Tiene la cadena estirada, pastillas de freno trasero gastadas, rueda de atrás descentrada y un poco de juego en la caja pedalier..." oninput="generarDiagnosticoTexto()"></textarea>
                         </div>
 
                         <!-- Vista Previa WhatsApp -->
@@ -758,65 +817,151 @@
                     </div>
                     <div class="card-body">
 
+                        <!-- VISUALIZADOR ANIMADO DE CUBIERTA Y PISADA -->
+                        <div class="tire-sim-box">
+                            <div class="tire-sim-header">
+                                <span class="fw-bold" id="simWheelBadge" style="color:var(--brand-orange);">
+                                    <i class="fas fa-eye me-1"></i> Vista Rueda Trasera (<span id="simPsiBadge">30 PSI</span>)
+                                </span>
+                                <span class="text-muted" id="simTireSpecBadge">29 x 2.10" (22-45 PSI)</span>
+                            </div>
+
+                            <!-- SVG Dinámico de Corte de Cubierta sobre el Asfalto -->
+                            <svg id="tireLiveSvg" viewBox="0 0 320 148" width="100%" height="145" style="max-width:340px; display:block; margin:0 auto;">
+                                <defs>
+                                    <linearGradient id="rubberGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#3a3a46" />
+                                        <stop offset="50%" stop-color="#22222a" />
+                                        <stop offset="100%" stop-color="#14141a" />
+                                    </linearGradient>
+                                    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#71717a" />
+                                        <stop offset="50%" stop-color="#d4d4d8" />
+                                        <stop offset="100%" stop-color="#71717a" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Suelo / Asfalto -->
+                                <rect x="12" y="130" width="296" height="6" rx="3" fill="#2c2c38" />
+                                <line x1="25" y1="133" x2="295" y2="133" stroke="#525266" stroke-width="1.5" stroke-dasharray="10 8" />
+
+                                <!-- Rayos de la rueda -->
+                                <line x1="160" y1="0" x2="145" y2="28" stroke="#6b7280" stroke-width="1.8" />
+                                <line x1="160" y1="0" x2="175" y2="28" stroke="#6b7280" stroke-width="1.8" />
+
+                                <!-- Aro metálico -->
+                                <path d="M 122 18 L 198 18 L 192 38 L 128 38 Z" fill="url(#rimGrad)" stroke="#52525b" stroke-width="1.5" />
+                                <rect x="120" y="15" width="80" height="5" rx="2" fill="#a1a1aa" />
+
+                                <!-- Carcasa de Cubierta (se deforma según PSI) -->
+                                <path id="tireSvgProfile"
+                                      d="M 128 36 C 95 55, 92 108, 128 130 L 192 130 C 228 108, 225 55, 192 36 Z"
+                                      fill="url(#rubberGrad)" stroke="#525262" stroke-width="2.5" />
+
+                                <!-- Cámara interior (muestra riesgo de pellizco contra el aro) -->
+                                <path id="tireSvgInnerTube"
+                                      d="M 134 40 C 108 58, 106 102, 134 122 L 186 122 C 214 102, 212 58, 186 40 Z"
+                                      fill="none" stroke="#8B2CF5" stroke-width="2" stroke-dasharray="5 3" opacity="0.8" />
+
+                                <!-- Zona de contacto / desgaste en el suelo -->
+                                <line id="tireSvgCrown" x1="128" y1="130" x2="192" y2="130" stroke="#22c55e" stroke-width="4" stroke-linecap="round" />
+
+                                <!-- Tacos / Dibujo dinámico según tipo de cubierta -->
+                                <g id="tireSvgTreadGroup"></g>
+
+                                <!-- Alerta visual de pellizco aro-cámara -->
+                                <g id="tireSvgPinchAlert" opacity="0">
+                                    <circle cx="122" cy="124" r="7" fill="#ef4444" />
+                                    <text x="122" y="128" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">!</text>
+                                    <circle cx="198" cy="124" r="7" fill="#ef4444" />
+                                    <text x="198" y="128" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">!</text>
+                                </g>
+                            </svg>
+
+                            <div id="tireStatusPill" class="tire-status-pill ok">
+                                ✅ PISADA ÓPTIMA: Buen agarre sin riesgo de pellizco
+                            </div>
+                        </div>
+
                         <!-- Resultado Delantera / Trasera en Vivo -->
                         <div class="psi-hero-grid">
-                            <div class="psi-wheel-card front">
+                            <div class="psi-wheel-card front" id="cardWheelFront" onclick="seleccionarRuedaVisual('front')" title="Tocá para ver la rueda delantera en la animación">
                                 <span class="small fw-bold text-uppercase" style="color:var(--brand-violet-light);">Rueda Delantera</span>
                                 <div class="psi-big-val" id="psiFrontVal">26</div>
                                 <span class="small text-muted d-block" id="psiFrontRange">Rango: 22 - 45 PSI</span>
                                 <div class="psi-step-btns">
-                                    <button type="button" class="btn-psi-step" onclick="ajustarPsiManual('front', -1)">−1 PSI</button>
-                                    <button type="button" class="btn-psi-step" onclick="ajustarPsiManual('front', 1)">+1 PSI</button>
+                                    <button type="button" class="btn-psi-step" onclick="event.stopPropagation(); ajustarPsiManual('front', -1)">−1 PSI</button>
+                                    <button type="button" class="btn-psi-step" onclick="event.stopPropagation(); ajustarPsiManual('front', 1)">+1 PSI</button>
                                 </div>
                             </div>
 
-                            <div class="psi-wheel-card rear">
+                            <div class="psi-wheel-card rear inspected" id="cardWheelRear" onclick="seleccionarRuedaVisual('rear')" title="Tocá para ver la rueda trasera en la animación">
                                 <span class="small fw-bold text-uppercase" style="color:var(--brand-orange);">Rueda Trasera</span>
                                 <div class="psi-big-val" id="psiRearVal">30</div>
                                 <span class="small text-muted d-block" id="psiRearRange">Rango: 22 - 45 PSI</span>
                                 <div class="psi-step-btns">
-                                    <button type="button" class="btn-psi-step" onclick="ajustarPsiManual('rear', -1)">−1 PSI</button>
-                                    <button type="button" class="btn-psi-step" onclick="ajustarPsiManual('rear', 1)">+1 PSI</button>
+                                    <button type="button" class="btn-psi-step" onclick="event.stopPropagation(); ajustarPsiManual('rear', -1)">−1 PSI</button>
+                                    <button type="button" class="btn-psi-step" onclick="event.stopPropagation(); ajustarPsiManual('rear', 1)">+1 PSI</button>
                                 </div>
                             </div>
                         </div>
 
-                        <div id="psiAlertBox" class="small text-center mb-3 p-2 rounded-3" style="background:#16161f; border:1px solid #2d2d3b; color:#d4d4d8;">
-                            Calibrado para uso con cámara común (evita pellizcos y mejora agarre).
-                        </div>
-
-                        <!-- Medida de Cubierta -->
+                        <!-- 1. Medida de Cubierta (Lista + Opción Manual) -->
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-muted mb-1">1. Medida de Cubierta / Rodado</label>
                             <select id="psiTireSelect" class="form-select" onchange="cambiarMedidaCubierta(this.value)">
+                                <optgroup label="Personalizada">
+                                    <option value="custom_manual">✍️ Medida Manual (Escribir Ancho y Mín/Máx PSI)</option>
+                                </optgroup>
                                 <optgroup label="MTB (Montaña)">
-                                    <option value="mtb_29_225">29 x 2.25" (MTB ancha)</option>
-                                    <option value="mtb_29_210" selected>29 x 2.10" (MTB estándar)</option>
-                                    <option value="mtb_275_210">27.5 x 2.10" (MTB)</option>
-                                    <option value="mtb_26_210">26 x 2.10" (MTB)</option>
-                                    <option value="mtb_26_195">26 x 1.95" (MTB mixta)</option>
+                                    <option value="mtb_29_225">29 x 2.25" (MTB ancha • 20-40 PSI)</option>
+                                    <option value="mtb_29_210" selected>29 x 2.10" (MTB estándar • 22-45 PSI)</option>
+                                    <option value="mtb_275_210">27.5 x 2.10" (MTB • 22-45 PSI)</option>
+                                    <option value="mtb_26_210">26 x 2.10" (MTB • 24-45 PSI)</option>
+                                    <option value="mtb_26_195">26 x 1.95" (MTB mixta • 26-50 PSI)</option>
                                 </optgroup>
                                 <optgroup label="Paseo / Playera / Inglesa">
-                                    <option value="paseo_26_2125">26 x 2.125" (Playera)</option>
-                                    <option value="paseo_26_195">26 x 1.95" (Paseo)</option>
-                                    <option value="paseo_28_15">28 x 1 1/2 (Inglesa)</option>
+                                    <option value="paseo_26_2125">26 x 2.125" (Playera • 25-45 PSI)</option>
+                                    <option value="paseo_26_195">26 x 1.95" (Paseo • 30-50 PSI)</option>
+                                    <option value="paseo_28_15">28 x 1 1/2 (Inglesa • 35-60 PSI)</option>
                                 </optgroup>
                                 <optgroup label="Gravel / Urbana / Híbrida">
-                                    <option value="gravel_700_45">700 x 45c (Gravel ancha)</option>
-                                    <option value="gravel_700_40">700 x 40c (Gravel)</option>
-                                    <option value="gravel_700_38">700 x 38c (Híbrida)</option>
-                                    <option value="gravel_700_35">700 x 35c (Urbana)</option>
-                                    <option value="gravel_700_32">700 x 32c (Endurance)</option>
+                                    <option value="gravel_700_45">700 x 45c (Gravel ancha • 28-60 PSI)</option>
+                                    <option value="gravel_700_40">700 x 40c (Gravel • 32-65 PSI)</option>
+                                    <option value="gravel_700_38">700 x 38c (Híbrida • 35-70 PSI)</option>
+                                    <option value="gravel_700_35">700 x 35c (Urbana • 40-75 PSI)</option>
+                                    <option value="gravel_700_32">700 x 32c (Endurance • 45-85 PSI)</option>
                                 </optgroup>
                                 <optgroup label="Ruta / Fixie">
-                                    <option value="ruta_700_28">700 x 28c (Ruta / Fija)</option>
-                                    <option value="ruta_700_25">700 x 25c (Ruta / Fija)</option>
-                                    <option value="ruta_700_23">700 x 23c (Ruta fina)</option>
+                                    <option value="ruta_700_28">700 x 28c (Ruta / Fija • 60-100 PSI)</option>
+                                    <option value="ruta_700_25">700 x 25c (Ruta / Fija • 70-115 PSI)</option>
+                                    <option value="ruta_700_23">700 x 23c (Ruta fina • 75-120 PSI)</option>
                                 </optgroup>
                             </select>
+
+                            <!-- Panel de Cubierta Manual (Ancho + Mínimo y Máximo PSI) -->
+                            <div id="customTireBox" class="p-3 rounded-3 mt-2" style="display:none; background:#16161f; border:1px solid var(--brand-orange);">
+                                <div class="small fw-bold mb-2" style="color:var(--brand-orange);">
+                                    <i class="fas fa-ruler-horizontal me-1"></i> Datos escritos en el costado de tu cubierta:
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <label class="small text-muted d-block mb-1" style="font-size:0.74rem;">Ancho (ej: 2.35 o 38)</label>
+                                        <input type="text" id="customTireWidth" class="form-control form-control-sm" value="2.20" placeholder="2.20" oninput="actualizarCubiertaManual()">
+                                    </div>
+                                    <div class="col-4">
+                                        <label class="small text-muted d-block mb-1" style="font-size:0.74rem;">Mínimo PSI</label>
+                                        <input type="number" id="customTireMin" class="form-control form-control-sm" value="25" min="10" max="120" oninput="actualizarCubiertaManual()">
+                                    </div>
+                                    <div class="col-4">
+                                        <label class="small text-muted d-block mb-1" style="font-size:0.74rem;">Máximo PSI</label>
+                                        <input type="number" id="customTireMax" class="form-control form-control-sm" value="50" min="15" max="150" oninput="actualizarCubiertaManual()">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Peso Ciclista y Mochila / Carga -->
+                        <!-- 2. Peso Ciclista y Mochila / Carga -->
                         <div class="p-3 rounded-3 mb-3" style="background:#15151d; border:1px solid #2b2b38;">
                             <div class="mb-2">
                                 <div class="d-flex justify-content-between">
@@ -850,7 +995,7 @@
                             </div>
                         </div>
 
-                        <!-- Tipo de Uso / Terreno -->
+                        <!-- 3. Tipo de Uso / Terreno -->
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-muted mb-1">3. Uso / Terreno</label>
                             <div class="psi-options-grid">
@@ -873,7 +1018,7 @@
                             </div>
                         </div>
 
-                        <!-- Suspensión y Dibujo de Cubierta -->
+                        <!-- 4. Suspensión y 5. Dibujo de Cubierta -->
                         <div class="row g-2">
                             <div class="col-12 col-md-6">
                                 <label class="form-label small fw-bold text-muted mb-1">4. Suspensión</label>
@@ -894,7 +1039,7 @@
                                 <label class="form-label small fw-bold text-muted mb-1">5. Dibujo de Cubierta</label>
                                 <div class="d-grid gap-1">
                                     <button type="button" class="psi-opt-btn tread-btn active-violet" data-tread="grandes" onclick="seleccionarTreadPsi('grandes')">
-                                        <span class="psi-opt-title">Tacos grandes (MTB)</span>
+                                        <span class="psi-opt-title">Tacos gruesos (MTB)</span>
                                     </button>
                                     <button type="button" class="psi-opt-btn tread-btn" data-tread="finos" onclick="seleccionarTreadPsi('finos')">
                                         <span class="psi-opt-title">Tacos finos / Mixta</span>
@@ -955,7 +1100,6 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-3">
-                <!-- Contenedor que se captura en PNG 3x -->
                 <div id="boletaVisualCard" style="background:#070707; border:2px solid #FF9800; border-radius:14px; padding:18px; color:#ffffff;">
                     <div class="d-flex justify-content-between align-items-center pb-2 mb-3" style="border-bottom:1px solid #2c2c38;">
                         <div>
@@ -976,7 +1120,6 @@
 
                     <div id="bv_totales" class="mb-3" style="font-size:0.92rem;"></div>
 
-                    <!-- Pie de boleta de alto contraste -->
                     <div style="border-top:1px solid #2e2e3a; padding-top:10px; font-size:0.82rem; line-height:1.5;">
                         <div class="mb-1">
                             <span style="color:#FFB74D; font-weight:700;">Alias:</span>
@@ -1013,7 +1156,6 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-3">
-                <!-- Contenedor que se captura en PNG 3x -->
                 <div id="diagVisualCard" style="background:#070707; border:2px solid #FF9800; border-radius:14px; padding:18px; color:#ffffff;">
                     <div class="d-flex justify-content-between align-items-center pb-2 mb-3" style="border-bottom:1px solid #2c2c38;">
                         <div>
@@ -1035,7 +1177,6 @@
                         <div id="dv_contenido" style="white-space:pre-wrap; line-height:1.5; color:#f3f4f6;"></div>
                     </div>
 
-                    <!-- Pie de informe de alto contraste -->
                     <div style="font-size:0.82rem; line-height:1.5;">
                         <div style="color:#ffffff;">
                             <i class="fab fa-whatsapp" style="color:#25D366;"></i> <span id="dv_tel" class="fw-bold">11 2497-0838</span>
@@ -1657,7 +1798,7 @@
         const cont = document.getElementById('catalogoChecklistContainer');
         const filtrados = presets.filter(p => p.nombre.toLowerCase().includes(q));
 
-        cont.innerHTML = filtrados.map((p, idx) => `
+        cont.innerHTML = filtrados.map((p) => `
             <label class="catalog-item-check">
                 <div class="d-flex align-items-center gap-2 pe-2">
                     <input type="checkbox" class="cat-chk" data-nombre="${p.nombre.replace(/"/g, '&quot;')}" data-precio="${p.precio}">
@@ -1764,12 +1905,19 @@
     }
 
     // =========================================================================
-    // 5. MÓDULO DIAGNÓSTICO (CLIENTE, BICI, DICTADO PROFESIONAL, TEXTO Y PNG)
+    // 5. MÓDULO DIAGNÓSTICO (DICTADO PURO + CORRECCIÓN ORTOGRÁFICA SIN RELLENO)
     // =========================================================================
-    function corregirOrtografiaTecnica(texto) {
-        let t = texto;
+    function limpiarYCorregirOrtografia(textoCrudo) {
+        if (!textoCrudo || !textoCrudo.trim()) return "";
 
-        const reglasOrtografia = [
+        // 1. Limpiar repeticiones accidentales del micrófono y espacios dobles
+        let t = textoCrudo
+            .replace(/\b(\w+)(?:\s+\1\b)+/gi, "$1")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        // 2. Corregir ortografía y tildes de palabras técnicas y comunes
+        const diccionarioOrtografia = [
             [/\bpinon\b/gi, "piñón"],
             [/\bpinones\b/gi, "piñones"],
             [/\bcamara\b/gi, "cámara"],
@@ -1818,97 +1966,32 @@
             [/\bconico\b/gi, "cónico"],
             [/\b(?:ay|ai)\s+que\b/gi, "hay que"],
             [/\baser\b/gi, "hacer"],
-            [/\basta\b/gi, "hasta"]
+            [/\becho\s+pelota\b/gi, "hecho pelota"],
+            [/\becha\s+pelota\b/gi, "hecha pelota"],
+            [/\besta\s+(estirada|gastada|gastado|descentrada|descentrado|roto|rota|flojo|floja|trabado|trabada|pinchada|pinchado|oxidada|oxidado)\b/gi, "está $1"],
+            [/\bestan\s+(estiradas|gastadas|gastados|descentradas|descentrados|rotos|rotas|flojos|flojas|trabados|trabadas|pinchadas|pinchados|oxidadas|oxidados)\b/gi, "están $1"],
+            [/\bmas\b/gi, "más"],
+            [/\basi\b/gi, "así"],
+            [/\baqui\b/gi, "aquí"]
         ];
 
-        reglasOrtografia.forEach(([regex, reemplazo]) => {
+        diccionarioOrtografia.forEach(([regex, reemplazo]) => {
             t = t.replace(regex, reemplazo);
         });
+
+        // 3. Puntuación limpia y mayúscula al inicio y después de cada punto
+        t = t.replace(/\s+([,.;:!?])/g, "$1");
+        t = t.replace(/([.!?])\s+([a-záéíóúñ])/g, (_, p, letra) => `${p} ${letra.toUpperCase()}`);
+        t = t.charAt(0).toUpperCase() + t.slice(1);
+        if (!/[.!?]$/.test(t)) t += ".";
 
         return t;
     }
 
-    function formatearDiagnosticoProfesional(textoCrudo) {
-        if (!textoCrudo || !textoCrudo.trim()) return "";
-
-        // 1. Limpiar repeticiones del dictado y muletillas habladas
-        let limpio = textoCrudo
-            .replace(/\b(\w+)(?:\s+\1\b)+/gi, "$1")
-            .replace(/\b(che|viste|este+|eh+|o sea|digamos|tipo|medio|re|como que|bueno|mir[aá]|nada)\b/gi, " ")
-            .replace(/\s+/g, " ")
-            .trim();
-
-        // 2. Corregir ortografía y acentuación técnica
-        limpio = corregirOrtografiaTecnica(limpio);
-
-        // 3. Separar en ítems claros por puntuación o conectores naturales del habla
-        const fragmentos = limpio
-            .split(/(?:[.,;•▸\n]+|\s+(?:y\s+tambi[eé]n|tambi[eé]n|adem[aá]s|por\s+otro\s+lado|despu[eé]s|aparte|y\s+(?=la|el|los|las|tiene|hay|falta|hace|est[aá]|estan|est[aá]n))\s+)/i)
-            .map(f => f.trim())
-            .filter(f => f.length > 2);
-
-        const normalizarFrase = (frase) => {
-            let t = frase.replace(/^[-•▸*]+\s*/, "").trim();
-
-            // Traducir expresiones coloquiales de taller a lenguaje técnico profesional
-            t = t
-                .replace(/\b(?:hech[oa]s?|est[aá]n?)\s+(?:pelota|mierda|polvo|destruid[oa]s?|liquidad[oa]s?)\b/gi, "con desgaste severo (requiere reemplazo)")
-                .replace(/\b(?:muy\s+)?gastad[oa]s?\b/gi, "con desgaste avanzado (se recomienda reemplazo)")
-                .replace(/\b(?:chuec[oa]s?|doblad[oa]s?)\b/gi, "con desviación lateral / descentrada")
-                .replace(/\b(?:floj[oa]s?|suelt[oa]s?)\b/gi, "con juego y falta de ajuste")
-                .replace(/\b(?:trabad[oa]s?|dur[oa]s?|agarrad[oa]s?)\b/gi, "agarrotada / con fricción excesiva")
-                .replace(/cadena\s+estirada/gi, "Cadena con estiramiento y desgaste (se recomienda reemplazo)")
-                .replace(/pastillas?\s+(?:de\s+freno\s+)?con\s+desgaste\s+avanzado(?:\s*\(se\s+recomienda\s+reemplazo\))?/gi, "Pastillas de freno desgastadas (requieren recambio)")
-                .replace(/patines?\s+con\s+desgaste\s+avanzado(?:\s*\(se\s+recomienda\s+reemplazo\))?/gi, "Patines de freno desgastados (requieren recambio)")
-                .replace(/rueda\s+(?:de\s+atr[aá]s|trasera)\s+(?:descentrada|con\s+desviaci[oó]n\s+lateral\s*\/\s*descentrada)/gi, "Rueda trasera con desviación lateral (requiere centrado)")
-                .replace(/rueda\s+(?:de\s+adelante|delantera)\s+(?:descentrada|con\s+desviaci[oó]n\s+lateral\s*\/\s*descentrada)/gi, "Rueda delantera con desviación lateral (requiere centrado)")
-                .replace(/juego\s+en\s+(?:la\s+)?caja(?:\s+pedalier)?/gi, "Caja pedalier con juego axial/radial (requiere ajuste o recambio)")
-                .replace(/juego\s+en\s+(?:la\s+)?direcci[oó]n/gi, "Juego de dirección desajustado o con desgaste")
-                .replace(/cables?\s+(?:oxidados?|cortados?|agarrotada\s*\/\s*con\s+fricci[oó]n\s+excesiva)/gi, "Cables y fundas con fricción o desgaste (requieren recambio)")
-                .replace(/no\s+entran\s+(?:bien\s+)?los\s+cambios/gi, "Transmisión desregulada (requiere calibración y lubricación)")
-                .replace(/pinchad[oa]/gi, "con pinchadura / pérdida de presión");
-
-            t = t.charAt(0).toUpperCase() + t.slice(1);
-            if (!/[.!?]$/.test(t)) t += ".";
-            return `• ${t}`;
-        };
-
-        const secciones = {
-            "Transmisión": [],
-            "Sistema de Frenos": [],
-            "Ruedas y Cubiertas": [],
-            "Caja Pedalier y Dirección": [],
-            "Observaciones Generales": []
-        };
-
-        fragmentos.forEach(frag => {
-            const item = normalizarFrase(frag);
-            if (/cadena|pi[ñn][oó]n|plato|corona|cambio|shifter|pata|descarrilador|fusible|transmisi[oó]n/i.test(frag)) {
-                secciones["Transmisión"].push(item);
-            } else if (/freno|pastilla|pat[ií]n|disco|rotor|caliper|hidr[aá]ulic|purga/i.test(frag)) {
-                secciones["Sistema de Frenos"].push(item);
-            } else if (/rueda|cubierta|c[aá]mara|rayo|centrad|maza|llanta|aro|v[aá]lvula|pinchad/i.test(frag)) {
-                secciones["Ruedas y Cubiertas"].push(item);
-            } else if (/caja|pedalier|palanca|pedal|direcci[oó]n|horquilla|suspensi[oó]n|stem|manubrio|asiento/i.test(frag)) {
-                secciones["Caja Pedalier y Dirección"].push(item);
-            } else {
-                secciones["Observaciones Generales"].push(item);
-            }
-        });
-
-        const resultado = [];
-        for (const [titulo, items] of Object.entries(secciones)) {
-            if (items.length > 0) {
-                resultado.push(`▸ ${titulo.toUpperCase()}:\n${items.join("\n")}`);
-            }
-        }
-        return resultado.join("\n\n");
-    }
-
-    function pulirDiagnosticoManual() {
+    function corregirTextoDiagnosticoManual() {
         const area = document.getElementById('d_extra');
         if (!area || !area.value.trim()) return;
-        area.value = formatearDiagnosticoProfesional(area.value);
+        area.value = limpiarYCorregirOrtografia(area.value);
         generarDiagnosticoTexto();
     }
 
@@ -1920,7 +2003,7 @@
     function toggleDictadoDiagnostico() {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-            alert("Tu navegador no soporta dictado por voz directo. Podés usar el micrófono del teclado y luego tocar '✨ Ordenar / Corregir'.");
+            alert("Tu navegador no soporta dictado por voz directo. Podés usar el micrófono del teclado y luego tocar '✨ Corregir Ortografía'.");
             return;
         }
 
@@ -1977,11 +2060,11 @@
 
             const textoFinal = diagCapturedFinal.trim();
             if (textoFinal) {
-                const formateado = formatearDiagnosticoProfesional(textoFinal);
+                const textoCorregido = limpiarYCorregirOrtografia(textoFinal);
                 const area = document.getElementById('d_extra');
                 area.value = area.value.trim()
-                    ? `${area.value.trim()}\n\n${formateado}`
-                    : formateado;
+                    ? `${area.value.trim()} ${textoCorregido}`
+                    : textoCorregido;
                 generarDiagnosticoTexto();
             }
         };
@@ -2288,7 +2371,7 @@
     }
 
     // =========================================================================
-    // 7. CALCULADORA PSI CORREGIDA (#psiView)
+    // 7. CALCULADORA PSI CON ANIMACIÓN DE CUBIERTA Y MEDIDA MANUAL (#psiView)
     // =========================================================================
     const TIRES = {
         paseo_26_2125: { code: '26 x 2.125"', name: '26 x 2.125" (Playera)',    mm: 54, min: 25, max: 45, base70: 29, tread: 'surcos',  narrow: false },
@@ -2309,7 +2392,9 @@
 
         ruta_700_28:   { code: '700 x 28c',   name: '700 x 28c (Ruta / Fija)',  mm: 28, min: 60, max: 100,base70: 68, tread: 'lisa',    narrow: true },
         ruta_700_25:   { code: '700 x 25c',   name: '700 x 25c (Ruta / Fija)',  mm: 25, min: 70, max: 115,base70: 78, tread: 'lisa',    narrow: true },
-        ruta_700_23:   { code: '700 x 23c',   name: '700 x 23c (Ruta fina)',    mm: 23, min: 75, max: 120,base70: 86, tread: 'lisa',    narrow: true }
+        ruta_700_23:   { code: '700 x 23c',   name: '700 x 23c (Ruta fina)',    mm: 23, min: 75, max: 120,base70: 86, tread: 'lisa',    narrow: true },
+
+        custom_manual: { code: 'Manual 2.20"', name: 'Medida Manual',           mm: 55, min: 25, max: 50, base70: 30, tread: 'grandes', narrow: false }
     };
 
     const psiState = {
@@ -2321,11 +2406,180 @@
         frame: 'delantera',
         tread: 'grandes',
         fOffset: 0,
-        rOffset: 0
+        rOffset: 0,
+        inspectedWheel: 'rear',
+        lastFrontPsi: 26,
+        lastRearPsi: 30
     };
 
     function clampPsi(val, min, max) {
         return Math.max(min, Math.min(max, val));
+    }
+
+    function actualizarCubiertaManual() {
+        const widthRaw = (document.getElementById('customTireWidth')?.value || '2.20').trim();
+        let minVal = parseInt(document.getElementById('customTireMin')?.value) || 25;
+        let maxVal = parseInt(document.getElementById('customTireMax')?.value) || 50;
+        if (maxVal <= minVal) maxVal = minVal + 10;
+
+        // Estimar milímetros según si el usuario escribió pulgadas (ej: 2.25) o milímetros (ej: 38)
+        const numWidth = parseFloat(widthRaw.replace(',', '.')) || 2.20;
+        const mmEstimado = numWidth <= 6 ? Math.round(numWidth * 25.4) : Math.round(numWidth);
+
+        // Base calibrada dentro del rango mínimo/máximo que escribió el usuario
+        const base70Calculada = Math.round(minVal + (maxVal - minVal) * 0.34);
+
+        TIRES.custom_manual = {
+            code: `Ancho ${widthRaw}`,
+            name: `Manual (${widthRaw})`,
+            mm: mmEstimado,
+            min: minVal,
+            max: maxVal,
+            base70: base70Calculada,
+            tread: psiState.tread,
+            narrow: mmEstimado <= 30
+        };
+
+        psiState.fOffset = 0;
+        psiState.rOffset = 0;
+        calcularPsiRuedas();
+    }
+
+    function seleccionarRuedaVisual(wheel) {
+        psiState.inspectedWheel = wheel;
+        document.getElementById('cardWheelFront')?.classList.toggle('inspected', wheel === 'front');
+        document.getElementById('cardWheelRear')?.classList.toggle('inspected', wheel === 'rear');
+        actualizarAnimacionCubierta();
+    }
+
+    function actualizarAnimacionCubierta() {
+        const tire = TIRES[psiState.tireKey] || TIRES.mtb_29_210;
+        const activePsi = psiState.inspectedWheel === 'front' ? psiState.lastFrontPsi : psiState.lastRearPsi;
+        const idealPsi = psiState.inspectedWheel === 'front'
+            ? (psiState.lastFrontPsi - psiState.fOffset)
+            : (psiState.lastRearPsi - psiState.rOffset);
+
+        const diff = activePsi - idealPsi;
+        const span = Math.max(8, tire.max - tire.min);
+        const ratio = Math.max(-1.2, Math.min(1.2, diff / (span * 0.32)));
+
+        // Ancho visual según medida de cubierta (MTB ancha vs Ruta fina)
+        const halfBaseWidth = Math.max(22, Math.min(58, Math.round(tire.mm * 0.92)));
+        const bulgeExtra = ratio < 0 ? Math.round(Math.abs(ratio) * 18) : Math.round(-ratio * 7);
+        const sideHalfW = halfBaseWidth + bulgeExtra;
+
+        // Aplastamiento vertical si falta aire vs abombamiento central si sobra aire
+        const squashY = ratio < 0 ? Math.round(Math.abs(ratio) * 14) : 0;
+        const crownArchY = ratio > 0 ? Math.round(ratio * 11) : 0;
+
+        const topY = 36 + squashY;
+        const leftRimX = 128;
+        const rightRimX = 192;
+        const leftBulgeX = 160 - sideHalfW;
+        const rightBulgeX = 160 + sideHalfW;
+        const contactHalfW = ratio < 0
+            ? Math.min(sideHalfW - 4, Math.round(halfBaseWidth * 0.85 + Math.abs(ratio) * 14))
+            : Math.max(12, Math.round(halfBaseWidth * (0.62 - ratio * 0.28)));
+
+        const leftContactX = 160 - contactHalfW;
+        const rightContactX = 160 + contactHalfW;
+        const bottomCenterY = 130 - crownArchY;
+
+        // Actualizar perfil de la cubierta
+        const profilePath = document.getElementById('tireSvgProfile');
+        if (profilePath) {
+            const d = `M ${leftRimX} ${topY} C ${leftBulgeX} ${topY + 18}, ${leftBulgeX - 4} ${112}, ${leftContactX} 130 Q 160 ${bottomCenterY}, ${rightContactX} 130 C ${rightBulgeX + 4} 112, ${rightBulgeX} ${topY + 18}, ${rightRimX} ${topY} Z`;
+            profilePath.setAttribute('d', d);
+        }
+
+        // Actualizar cámara interior
+        const tubePath = document.getElementById('tireSvgInnerTube');
+        if (tubePath) {
+            const dTube = `M ${leftRimX + 5} ${topY + 5} C ${leftBulgeX + 10} ${topY + 22}, ${leftBulgeX + 8} 106, ${leftContactX + 6} 122 Q 160 ${bottomCenterY - 6}, ${rightContactX - 6} 122 C ${rightBulgeX - 8} 106, ${rightBulgeX - 10} ${topY + 22}, ${rightRimX - 5} ${topY + 5} Z`;
+            tubePath.setAttribute('d', dTube);
+        }
+
+        // Línea de pisada / desgaste en el suelo
+        const crownLine = document.getElementById('tireSvgCrown');
+        if (crownLine) {
+            crownLine.setAttribute('x1', leftContactX);
+            crownLine.setAttribute('x2', rightContactX);
+        }
+
+        // Dibujar tacos según selección (Tacos gruesos, finos, surcos o lisa)
+        const treadGroup = document.getElementById('tireSvgTreadGroup');
+        if (treadGroup) {
+            let tacosHtml = '';
+            if (psiState.tread === 'grandes') {
+                tacosHtml = `
+                    <rect x="${leftBulgeX + 2}" y="94" width="11" height="8" rx="2" transform="rotate(-24 ${leftBulgeX + 2} 94)" fill="#525262" />
+                    <rect x="${leftContactX + 4}" y="128" width="13" height="6" rx="1.5" fill="#FF9800" />
+                    <rect x="153" y="${bottomCenterY - 1}" width="14" height="6" rx="1.5" fill="#FF9800" />
+                    <rect x="${rightContactX - 17}" y="128" width="13" height="6" rx="1.5" fill="#FF9800" />
+                    <rect x="${rightBulgeX - 12}" y="90" width="11" height="8" rx="2" transform="rotate(24 ${rightBulgeX - 12} 90)" fill="#525262" />
+                `;
+            } else if (psiState.tread === 'finos') {
+                tacosHtml = `
+                    <rect x="${leftBulgeX + 4}" y="96" width="8" height="5" rx="1" transform="rotate(-20 ${leftBulgeX + 4} 96)" fill="#636375" />
+                    <rect x="${leftContactX + 6}" y="129" width="9" height="4" rx="1" fill="#B37DFF" />
+                    <rect x="155" y="${bottomCenterY}" width="10" height="4" rx="1" fill="#B37DFF" />
+                    <rect x="${rightContactX - 15}" y="129" width="9" height="4" rx="1" fill="#B37DFF" />
+                    <rect x="${rightBulgeX - 11}" y="93" width="8" height="5" rx="1" transform="rotate(20 ${rightBulgeX - 11} 93)" fill="#636375" />
+                `;
+            } else if (psiState.tread === 'surcos') {
+                tacosHtml = `
+                    <line x1="148" y1="127" x2="148" y2="132" stroke="#070707" stroke-width="2.5" />
+                    <line x1="160" y1="127" x2="160" y2="132" stroke="#070707" stroke-width="2.5" />
+                    <line x1="172" y1="127" x2="172" y2="132" stroke="#070707" stroke-width="2.5" />
+                `;
+            }
+            treadGroup.innerHTML = tacosHtml;
+        }
+
+        // Estados visuales: Poco aire (pellizco) / Óptimo / Mucho aire (desgaste central)
+        const pill = document.getElementById('tireStatusPill');
+        const pinchAlert = document.getElementById('tireSvgPinchAlert');
+        const isLow = activePsi <= tire.min + 1 || diff <= -4;
+        const isHigh = activePsi >= tire.max - 1 || diff >= 5;
+
+        if (isLow) {
+            if (crownLine) crownLine.setAttribute('stroke', '#ef4444');
+            if (tubePath) tubePath.setAttribute('stroke', '#ef4444');
+            if (pinchAlert) pinchAlert.setAttribute('opacity', '1');
+            if (pill) {
+                pill.className = 'tire-status-pill low';
+                pill.innerText = '⚠️ MUY POCO AIRE: Riesgo de pellizcar la cámara contra el aro';
+            }
+        } else if (isHigh) {
+            if (crownLine) crownLine.setAttribute('stroke', '#FF9800');
+            if (tubePath) tubePath.setAttribute('stroke', '#FF9800');
+            if (pinchAlert) pinchAlert.setAttribute('opacity', '0');
+            if (pill) {
+                pill.className = 'tire-status-pill high';
+                pill.innerText = '⚠️ EXCESO DE AIRE: Desgaste rápido en el centro y menos agarre';
+            }
+        } else {
+            if (crownLine) crownLine.setAttribute('stroke', '#22c55e');
+            if (tubePath) tubePath.setAttribute('stroke', '#8B2CF5');
+            if (pinchAlert) pinchAlert.setAttribute('opacity', '0');
+            if (pill) {
+                pill.className = 'tire-status-pill ok';
+                pill.innerText = '✅ PISADA ÓPTIMA: Contacto parejo, sin pellizcos ni desgaste central';
+            }
+        }
+
+        // Badges superiores del simulador
+        const wheelBadge = document.getElementById('simWheelBadge');
+        const specBadge = document.getElementById('simTireSpecBadge');
+        if (wheelBadge) {
+            const labelRueda = psiState.inspectedWheel === 'front' ? 'Rueda Delantera' : 'Rueda Trasera';
+            const colorRueda = psiState.inspectedWheel === 'front' ? 'var(--brand-violet-light)' : 'var(--brand-orange)';
+            wheelBadge.style.color = colorRueda;
+            wheelBadge.innerHTML = `<i class="fas fa-eye me-1"></i> Vista ${labelRueda} (<span>${activePsi} PSI</span>)`;
+        }
+        if (specBadge) {
+            specBadge.innerText = `${tire.code} (${tire.min}-${tire.max} PSI)`;
+        }
     }
 
     function calcularPsiRuedas() {
@@ -2342,7 +2596,6 @@
         const curRearKg = psiState.weight * 0.58 + psiState.cargo * rearShare;
         const curFrontKg = psiState.weight * 0.42 + psiState.cargo * frontShare;
 
-        // Exponente 0.92 calibrado para ciclistas livianos y pesados
         const rearFactor = Math.pow(curRearKg / refRearKg, 0.92);
         const frontFactor = Math.pow(curFrontKg / refFrontKg, 0.92);
 
@@ -2379,6 +2632,8 @@
 
         psiState.fOffset = frontPsi - baseFront;
         psiState.rOffset = rearPsi - baseRear;
+        psiState.lastFrontPsi = frontPsi;
+        psiState.lastRearPsi = rearPsi;
 
         document.getElementById('psiFrontVal').innerText = frontPsi;
         document.getElementById('psiRearVal').innerText = rearPsi;
@@ -2387,12 +2642,24 @@
 
         const locWrap = document.getElementById('cargoLocWrap');
         if (locWrap) locWrap.style.display = psiState.cargo > 0 ? 'block' : 'none';
+
+        actualizarAnimacionCubierta();
     }
 
     function cambiarMedidaCubierta(key) {
         psiState.tireKey = key;
         psiState.fOffset = 0;
         psiState.rOffset = 0;
+
+        const customBox = document.getElementById('customTireBox');
+        if (key === 'custom_manual') {
+            if (customBox) customBox.style.display = 'block';
+            actualizarCubiertaManual();
+            return;
+        } else if (customBox) {
+            customBox.style.display = 'none';
+        }
+
         calcularPsiRuedas();
     }
 
@@ -2443,7 +2710,6 @@
     }
 
     function seleccionarTreadPsi(tread) {
-        // Respeta la medida de cubierta elegida sin sobrescribirla
         psiState.tread = tread;
         psiState.fOffset = 0;
         psiState.rOffset = 0;
@@ -2454,6 +2720,10 @@
     }
 
     function ajustarPsiManual(wheel, delta) {
+        psiState.inspectedWheel = wheel;
+        document.getElementById('cardWheelFront')?.classList.toggle('inspected', wheel === 'front');
+        document.getElementById('cardWheelRear')?.classList.toggle('inspected', wheel === 'rear');
+
         if (wheel === 'front') psiState.fOffset += delta;
         else psiState.rOffset += delta;
         calcularPsiRuedas();
