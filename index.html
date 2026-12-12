@@ -382,6 +382,20 @@
         }
 
         /* CALCULADORA PSI DEDICADA + ANIMACIÓN EN VIVO */
+        .psi-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .psi-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
         .tire-sim-box {
             background: radial-gradient(circle at 50% 42%, #1d1a29 0%, #0b0b10 86%);
             border: 1px solid #2d2b3d;
@@ -502,6 +516,12 @@
             gap: 8px;
         }
 
+        .psi-options-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
         .psi-opt-btn {
             background: #171720;
             border: 1px solid #2f2f3d;
@@ -578,6 +598,16 @@
         .tread-compare-note {
             background: #13131b;
             border: 1px solid #2b2b3a;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.77rem;
+            color: #d4d4d8;
+            margin-top: 8px;
+        }
+
+        .season-tip-note {
+            background: #14141d;
+            border: 1px solid #2c2c3b;
             border-radius: 10px;
             padding: 8px 10px;
             font-size: 0.77rem;
@@ -857,13 +887,13 @@
             <!-- ========================================================= -->
             <div class="tab-pane fade" id="psiView">
                 <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center" style="color:var(--brand-violet-light);">
-                        <span><i class="fas fa-tachometer-alt me-2"></i>Calculadora de Presión (PSI)</span>
-                        <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-violet py-1 px-2" onclick="toggleGuiaPsi()">
-                                <i class="fas fa-book-open me-1"></i> Guía de uso
+                    <div class="card-header psi-header-bar" style="color:var(--brand-violet-light);">
+                        <span><i class="fas fa-tachometer-alt me-2"></i>Calc. PSI</span>
+                        <div class="psi-header-actions">
+                            <button type="button" class="btn btn-sm btn-outline-violet py-1 px-2" style="font-size:0.78rem;" onclick="toggleGuiaPsi()">
+                                <i class="fas fa-book-open me-1"></i> Guía
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-brand py-1 px-2" onclick="switchMainTab('presupuesto')">
+                            <button type="button" class="btn btn-sm btn-outline-brand py-1 px-2" style="font-size:0.78rem;" onclick="switchMainTab('presupuesto')">
                                 ← Volver
                             </button>
                         </div>
@@ -875,7 +905,7 @@
                             <div class="fw-bold mb-1" style="color:var(--brand-violet-light);">📖 Guía rápida de uso</div>
                             <div>• <strong>Modos y carga:</strong> Elegí el modo (<em>Trabajo / Rider</em> da un punto medio con buen agarre y resistencia a golpes/cordones) y cargá tu peso + peso extra indicando si va en <em>mochila</em> o <em>portaequipaje</em>.</div>
                             <div>• <strong>Animación en vivo:</strong> Tocá la rueda delantera o trasera para ver cómo responde. Si está <em>muy desinflada</em> se aplasta con alerta de pellizco; si está <em>muy inflada</em> se abomba al centro.</div>
-                            <div>• <strong>Clima:</strong> El calor sube ~1 PSI cada 10 °C (inflá en frío y dejá margen bajo el máximo); el frío baja ~1 a 3 PSI (revisá más seguido).</div>
+                            <div>• <strong>Invierno y Verano:</strong> El calor sube ~1 PSI cada 10 °C y por rodaje (inflá en frío y dejá margen bajo el máximo); el frío baja ~1 a 3 PSI (revisá más seguido y no quedes al ras del mínimo).</div>
                         </div>
 
                         <!-- ANIMACIÓN DE INFLADO EN VIVO -->
@@ -971,6 +1001,10 @@
                                     <span class="psi-opt-title">🛵 Trabajo / Rider</span>
                                     <span class="psi-opt-sub">Punto medio, agarre y cordones</span>
                                 </button>
+                                <button type="button" class="psi-opt-btn usage-btn" data-usage="ciudad" onclick="seleccionarUsoPsi('ciudad')">
+                                    <span class="psi-opt-title">🏙️ Ciudad / Diario</span>
+                                    <span class="psi-opt-sub">Equilibrio y baches urbanos</span>
+                                </button>
                                 <button type="button" class="psi-opt-btn usage-btn" data-usage="paseo" onclick="seleccionarUsoPsi('paseo')">
                                     <span class="psi-opt-title">🚲 Paseo</span>
                                     <span class="psi-opt-sub">Comodidad y suavidad en calle</span>
@@ -982,6 +1016,10 @@
                                 <button type="button" class="psi-opt-btn usage-btn" data-usage="senderismo" onclick="seleccionarUsoPsi('senderismo')">
                                     <span class="psi-opt-title">🌲 Senderismo / Tierra</span>
                                     <span class="psi-opt-sub">Tracción en tierra y ripio</span>
+                                </button>
+                                <button type="button" class="psi-opt-btn usage-btn" data-usage="cicloturismo" onclick="seleccionarUsoPsi('cicloturismo')">
+                                    <span class="psi-opt-title">🧳 Cicloturismo / Viaje</span>
+                                    <span class="psi-opt-sub">Estabilidad en tiradas largas</span>
                                 </button>
                             </div>
                         </div>
@@ -1149,7 +1187,7 @@
                         </div>
 
                         <!-- 5. Suspensión -->
-                        <div>
+                        <div class="mb-3">
                             <label class="form-label small fw-bold text-muted mb-1">5. Suspensión de la Bicicleta</label>
                             <div class="psi-options-grid">
                                 <button type="button" class="psi-opt-btn frame-btn" data-frame="rigida" onclick="seleccionarFramePsi('rigida')">
@@ -1164,6 +1202,28 @@
                                     <span class="psi-opt-title">Doble Suspensión</span>
                                     <span class="psi-opt-sub">Delantera y trasera</span>
                                 </button>
+                            </div>
+                        </div>
+
+                        <!-- 6. Estación / Clima (Invierno vs Verano) -->
+                        <div>
+                            <label class="form-label small fw-bold text-muted mb-1">6. Clima / Estación (Frío vs. Calor)</label>
+                            <div class="psi-options-grid-3">
+                                <button type="button" class="psi-opt-btn season-btn active-orange" data-season="normal" onclick="seleccionarEstacionPsi('normal')">
+                                    <span class="psi-opt-title">🌤️ Templado</span>
+                                    <span class="psi-opt-sub">Base estándar</span>
+                                </button>
+                                <button type="button" class="psi-opt-btn season-btn" data-season="invierno" onclick="seleccionarEstacionPsi('invierno')">
+                                    <span class="psi-opt-title">❄️ Invierno</span>
+                                    <span class="psi-opt-sub">Frío (−1 a 3 PSI)</span>
+                                </button>
+                                <button type="button" class="psi-opt-btn season-btn" data-season="verano" onclick="seleccionarEstacionPsi('verano')">
+                                    <span class="psi-opt-title">☀️ Verano</span>
+                                    <span class="psi-opt-sub">Calor (+1 PSI / 10°C)</span>
+                                </button>
+                            </div>
+                            <div id="seasonTipNote" class="season-tip-note">
+                                <strong>🌤️ Clima templado:</strong> presión de referencia en frío. Ajustá si notás cambios bruscos de temperatura entre mañana y tarde.
                             </div>
                         </div>
 
@@ -2479,7 +2539,7 @@
     }
 
     // =========================================================================
-    // 7. CALCULADORA PSI EXPERTA POR EJE + ANIMACIÓN EN VIVO (#psiView)
+    // 7. CALCULADORA PSI EXPERTA POR EJE + MODOS + CLIMA + ANIMACIÓN (#psiView)
     // =========================================================================
     const TIRES = {
         paseo_26_2125: { code: '26 x 2.125"', name: '26 x 2.125" (Playera)',    mm: 54, min: 25, max: 45, base70: 29, tread: 'surcos' },
@@ -2513,6 +2573,7 @@
         usage: 'reparto',
         frame: 'delantera',
         tread: 'grandes',
+        season: 'normal',
         fOffset: 0,
         rOffset: 0,
         inspectedWheel: 'rear',
@@ -2657,11 +2718,14 @@
         const frontFactor = Math.pow(curFrontKg / refFrontKg, 0.92);
         const rearFactor = Math.pow(curRearKg / refRearKg, 0.92);
 
-        // Multiplicadores según modo de uso (Trabajo/Rider = punto medio con agarre y protección)
+        // Multiplicadores por modo de uso
         let frontUsageMult = 1.0, rearUsageMult = 1.0;
         if (psiState.usage === 'reparto') {
             frontUsageMult = 1.01;
             rearUsageMult = 1.05;
+        } else if (psiState.usage === 'ciudad') {
+            frontUsageMult = 0.99;
+            rearUsageMult = 1.01;
         } else if (psiState.usage === 'paseo') {
             frontUsageMult = 0.96;
             rearUsageMult = 0.97;
@@ -2671,9 +2735,12 @@
         } else if (psiState.usage === 'senderismo') {
             frontUsageMult = 0.88;
             rearUsageMult = 0.90;
+        } else if (psiState.usage === 'cicloturismo') {
+            frontUsageMult = 1.02;
+            rearUsageMult = 1.06;
         }
 
-        // Ajuste sutil por tipo de dibujo
+        // Ajuste sutil por dibujo
         let treadMult = 1.0;
         if (psiState.tread === 'lisa') treadMult = 1.02;
         else if (psiState.tread === 'finos') treadMult = 1.00;
@@ -2686,16 +2753,27 @@
         else if (psiState.frame === 'delantera') { frontFrameMult = 1.00; rearFrameMult = 0.99; }
         else if (psiState.frame === 'doble') { frontFrameMult = 1.01; rearFrameMult = 1.01; }
 
-        const rawFront = Math.round(effectiveBase70 * 0.94 * frontFactor * frontUsageMult * treadMult * frontFrameMult);
+        // Ajuste por estación (Invierno compensa contracción del aire; Verano deja margen bajo el máximo)
+        let seasonDeltaFront = 0, seasonDeltaRear = 0;
+        if (psiState.season === 'invierno') {
+            seasonDeltaFront = 2;
+            seasonDeltaRear = 2;
+        } else if (psiState.season === 'verano') {
+            seasonDeltaFront = -1;
+            seasonDeltaRear = -1;
+        }
+
+        const rawFront = Math.round(effectiveBase70 * 0.94 * frontFactor * frontUsageMult * treadMult * frontFrameMult) + seasonDeltaFront;
         const rawRear = Math.max(
             rawFront + 3,
-            Math.round(effectiveBase70 * 1.04 * rearFactor * rearUsageMult * treadMult * rearFrameMult)
+            Math.round(effectiveBase70 * 1.04 * rearFactor * rearUsageMult * treadMult * rearFrameMult) + seasonDeltaRear
         );
 
-        let baseFront = clampPsi(rawFront, minPsi, maxPsi);
-        let baseRear = clampPsi(rawRear, minPsi, maxPsi);
+        const maxSafe = psiState.season === 'verano' ? Math.max(minPsi + 2, maxPsi - 2) : maxPsi;
 
-        // Mantener delantera ~3-4 PSI por debajo de la trasera cuando el rango lo permite
+        let baseFront = clampPsi(rawFront, minPsi, maxSafe);
+        let baseRear = clampPsi(rawRear, minPsi, maxSafe);
+
         if ((baseRear - baseFront < 3) && (baseRear - 3 >= minPsi)) {
             baseFront = baseRear - 3;
         }
@@ -2808,6 +2886,28 @@
         document.querySelectorAll('.tread-btn').forEach(b => {
             b.classList.toggle('active-violet', b.dataset.tread === tread);
         });
+        calcularPsiRuedas();
+    }
+
+    function seleccionarEstacionPsi(season) {
+        psiState.season = season;
+        psiState.fOffset = 0;
+        psiState.rOffset = 0;
+        document.querySelectorAll('.season-btn').forEach(b => {
+            b.classList.toggle('active-orange', b.dataset.season === season);
+        });
+
+        const note = document.getElementById('seasonTipNote');
+        if (note) {
+            if (season === 'invierno') {
+                note.innerHTML = '<strong>❄️ Invierno / Frío:</strong> el aire se contrae y baja ~1 a 3 PSI con el frío. Se suma un pequeño margen y conviene controlar más seguido para no quedar al ras del mínimo.';
+            } else if (season === 'verano') {
+                note.innerHTML = '<strong>☀️ Verano / Calor:</strong> el calor y el rodaje suben la presión (~1 PSI cada 10 °C). Inflá en frío (a la mañana o a la sombra) y dejá margen bajo el máximo.';
+            } else {
+                note.innerHTML = '<strong>🌤️ Clima templado:</strong> presión de referencia en frío. Ajustá si notás cambios bruscos de temperatura entre mañana y tarde.';
+            }
+        }
+
         calcularPsiRuedas();
     }
 
